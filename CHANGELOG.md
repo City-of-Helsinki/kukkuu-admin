@@ -1,5 +1,3 @@
-<!-- DOCTOC SKIP -->
-
 # Change Log
 
 ## [4.5.2](https://github.com/City-of-Helsinki/kukkuu-admin/compare/kukkuu-admin-v4.5.1...kukkuu-admin-v4.5.2) (2026-11-26)
