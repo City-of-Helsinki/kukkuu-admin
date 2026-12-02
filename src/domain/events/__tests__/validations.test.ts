@@ -304,9 +304,9 @@ describe('event field validations', () => {
   });
 
   describe('validateUrl', () => {
-    it('should return undefined for a valid URL', () => {
+    it('should return undefined for a valid HTTPS URL', () => {
       expect(validateUrl('https://example.com')).toEqual(undefined);
-      expect(validateUrl('http://example.com/tickets')).toEqual(undefined);
+      expect(validateUrl('https://example.com/tickets')).toEqual(undefined);
     });
 
     it('should return undefined for empty, null, or undefined input', () => {
@@ -325,7 +325,10 @@ describe('event field validations', () => {
       );
     });
 
-    it('should return the error for an invalid protocol', () => {
+    it('should return the error for a non-HTTPS protocol', () => {
+      expect(validateUrl('http://example.com/tickets')).toEqual(
+        'events.validationErrors.url'
+      );
       expect(validateUrl('ftp://example.com')).toEqual(
         'events.validationErrors.url'
       );
