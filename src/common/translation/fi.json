@@ -269,7 +269,7 @@
       }
     },
     "validationErrors": {
-      "url": "Virheellinen URL-osoite"
+      "url": "Virheellinen URL-osoite. Osoitteen täytyy alkaa http:// tai https://"
     }
   },
   "guardian": {

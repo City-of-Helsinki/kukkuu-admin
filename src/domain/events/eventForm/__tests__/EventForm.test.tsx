@@ -160,6 +160,55 @@ describe('EventForm theme paths', () => {
     });
   });
 
+  describe('ticketSystem.url validation', () => {
+    const externalEvent = {
+      ...eventWithName,
+      themePaths: [rhythm],
+      ticketSystem: {
+        type: TicketSystem.Ticketmaster,
+        url: 'https://example.com',
+        endTime: '2026-12-31T18:00',
+      },
+    };
+
+    it('does not save when ticketSystem.url lacks a protocol', async () => {
+      const { save } = renderEventForm({
+        view: 'edit',
+        record: externalEvent,
+      });
+
+      await screen.findByRole('combobox', { name: /^Teemapolut/ });
+
+      const urlInput = screen.getByLabelText(/^Tapahtuman URL-osoite/);
+      await userEvent.clear(urlInput);
+      await userEvent.type(urlInput, 'www.google.com');
+      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+      await waitFor(() => expect(urlInput).toBeInvalid());
+      expect(
+        screen.getByText(
+          'Virheellinen URL-osoite. Osoitteen täytyy alkaa http:// tai https://'
+        )
+      ).toBeInTheDocument();
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('allows saving when ticketSystem.url is empty', async () => {
+      const { save } = renderEventForm({
+        view: 'edit',
+        record: externalEvent,
+      });
+
+      await screen.findByRole('combobox', { name: /^Teemapolut/ });
+
+      const urlInput = screen.getByLabelText(/^Tapahtuman URL-osoite/);
+      await userEvent.clear(urlInput);
+      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+      await waitFor(() => expect(save).toHaveBeenCalled());
+    });
+  });
+
   describe('external ticket system GraphQL mutation inputs', () => {
     it('includes updated URL and end time in GraphQL mutation inputs when saved', async () => {
       const mutationHandlerSpy = vi

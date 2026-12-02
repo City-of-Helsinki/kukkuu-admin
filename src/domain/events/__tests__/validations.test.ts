@@ -118,6 +118,56 @@ describe('event field validations', () => {
         )
       ).toEqual({});
     });
+
+    it('should return error for protocol-less ticketSystem.url on external events', () => {
+      expect(
+        validateEvent({
+          ...validEvent,
+          ticketSystem: {
+            type: TicketSystem.Ticketmaster,
+            url: 'www.google.com',
+          },
+        })
+      ).toEqual({
+        ticketSystem: {
+          url: 'events.validationErrors.url',
+        },
+      });
+    });
+
+    it('should not return error for valid or empty ticketSystem.url on external events', () => {
+      expect(
+        validateEvent({
+          ...validEvent,
+          ticketSystem: {
+            type: TicketSystem.Ticketmaster,
+            url: 'https://example.com',
+          },
+        })
+      ).toEqual({});
+
+      expect(
+        validateEvent({
+          ...validEvent,
+          ticketSystem: {
+            type: TicketSystem.Ticketmaster,
+            url: '',
+          },
+        })
+      ).toEqual({});
+    });
+
+    it('should not return error for ticketSystem.url on internal events', () => {
+      expect(
+        validateEvent({
+          ...validEvent,
+          ticketSystem: {
+            type: TicketSystem.Internal,
+            url: 'www.google.com',
+          },
+        })
+      ).toEqual({});
+    });
   });
 
   describe('validateTicketSystemEndTime', () => {
@@ -143,10 +193,21 @@ describe('event field validations', () => {
   describe('validateUrl', () => {
     it('should return undefined for a valid URL', () => {
       expect(validateUrl('https://example.com')).toEqual(undefined);
+      expect(validateUrl('http://example.com/tickets')).toEqual(undefined);
     });
 
-    it('should return the error for an invalid URL', () => {
+    it('should return undefined for empty, null, or undefined input', () => {
+      expect(validateUrl(undefined)).toEqual(undefined);
+      expect(validateUrl(null)).toEqual(undefined);
+      expect(validateUrl('')).toEqual(undefined);
+      expect(validateUrl('   ')).toEqual(undefined);
+    });
+
+    it('should return the error for an invalid or protocol-less URL', () => {
       expect(validateUrl('this-is-an-invalid-url')).toEqual(
+        'events.validationErrors.url'
+      );
+      expect(validateUrl('www.google.com')).toEqual(
         'events.validationErrors.url'
       );
     });
