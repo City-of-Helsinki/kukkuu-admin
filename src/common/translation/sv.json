@@ -242,9 +242,6 @@
       },
       "ticketSystemUrl": {
         "label": "The event's URL address in the external ticket system"
-      },
-      "validationErrors": {
-        "url": "Invalid URL address"
       }
     },
     "list": {
@@ -271,6 +268,9 @@
       "tab": {
         "label": "Event detail"
       }
+    },
+    "validationErrors": {
+      "url": "Ogiltig URL-adress. Adressen måste börja med http:// eller https://"
     }
   },
   "guardian": {

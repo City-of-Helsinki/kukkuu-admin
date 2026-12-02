@@ -19,7 +19,6 @@ import {
   validateParticipantsPerInvite,
   validateShortDescription,
   validateTicketSystemEndTime,
-  validateUrl,
 } from '../validations';
 import { participantsPerInviteChoices, ticketSystemChoices } from '../choices';
 import { type RecordWithTicketSystem, hasInternalTicketSystem } from '../utils';
@@ -170,7 +169,6 @@ const EventForm = ({
                           source="ticketSystem.url"
                           key="ticketSystemUrl"
                           label="events.fields.ticketSystemUrl.label"
-                          validate={validateUrl}
                           style={{ width: '100%' }}
                         />,
                         <DateTimeInput
