@@ -1,9 +1,4 @@
-import {
-  AutocompleteInput,
-  ReferenceInput,
-  required,
-  useGetList,
-} from 'react-admin';
+import { AutocompleteInput, ReferenceInput, useGetList } from 'react-admin';
 
 import type { OrganisationNode } from '../../api/generatedTypes/graphql';
 
@@ -36,7 +31,7 @@ const OrganisationInput = () => {
         defaultValue={singleOrganisationId}
         readOnly={hasSingleOrganisation}
         disableClearable
-        validate={required()}
+        isRequired
       />
     </ReferenceInput>
   );
