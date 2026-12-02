@@ -197,7 +197,29 @@ describe('EventForm theme paths', () => {
       await waitFor(() => expect(urlInput).toBeInvalid());
       expect(
         screen.getByText(
-          'Virheellinen URL-osoite. Osoitteen täytyy alkaa http:// tai https://'
+          'Virheellinen URL-osoite. Osoitteen täytyy alkaa https://'
+        )
+      ).toBeInTheDocument();
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('does not save when ticketSystem.url uses http instead of https', async () => {
+      const { save } = renderEventForm({
+        view: 'edit',
+        record: externalEvent,
+      });
+
+      await screen.findByRole('combobox', { name: /^Teemapolut/ });
+
+      const urlInput = screen.getByLabelText(/^Tapahtuman URL-osoite/);
+      await userEvent.clear(urlInput);
+      await userEvent.type(urlInput, 'http://example.com');
+      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+      await waitFor(() => expect(urlInput).toBeInvalid());
+      expect(
+        screen.getByText(
+          'Virheellinen URL-osoite. Osoitteen täytyy alkaa https://'
         )
       ).toBeInTheDocument();
       expect(save).not.toHaveBeenCalled();

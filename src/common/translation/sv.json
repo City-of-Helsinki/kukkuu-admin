@@ -270,7 +270,7 @@
       }
     },
     "validationErrors": {
-      "url": "Ogiltig URL-adress. Adressen måste börja med http:// eller https://"
+      "url": "Ogiltig URL-adress. Adressen måste börja med https://"
     }
   },
   "guardian": {

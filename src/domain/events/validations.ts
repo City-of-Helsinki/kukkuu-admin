@@ -186,5 +186,5 @@ export const validateUrl = (input?: string | null) => {
   } catch (_) {
     return error;
   }
-  return ['http:', 'https:'].includes(url.protocol) ? undefined : error;
+  return url.protocol === 'https:' ? undefined : error;
 };
