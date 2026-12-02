@@ -3,7 +3,6 @@ import {
   SimpleForm,
   SelectInput,
   NumberInput,
-  required,
   FormDataConsumer,
   DateTimeInput,
   useTranslate,
@@ -12,14 +11,7 @@ import { Alert } from '@mui/material';
 import { useWatch } from 'react-hook-form';
 
 import ImageUploadField from '../../../common/components/imageField/ImageUploadField';
-import {
-  validateCapacityPerOccurrence,
-  validateDuration,
-  validateEvent,
-  validateParticipantsPerInvite,
-  validateShortDescription,
-  validateTicketSystemEndTime,
-} from '../validations';
+import { validateEvent } from '../validations';
 import { participantsPerInviteChoices, ticketSystemChoices } from '../choices';
 import { type RecordWithTicketSystem, hasInternalTicketSystem } from '../utils';
 import TicketSystemInput from '../ticketSystemInput/TicketSystemInput';
@@ -59,7 +51,7 @@ const EventForm = ({
       // TODO: refactor form validate with YUP
       // https://marmelab.com/react-admin/Upgrade.html#input-level-validation-now-triggers-on-submit
       validate={(values) =>
-        validateEvent(values, { isThemePathOptional, isEditing })
+        validateEvent(values, { isThemePathOptional, isEditing, isCopy })
       }
       toolbar={isEditing ? <EventEditToolbar /> : undefined}
     >
@@ -93,9 +85,7 @@ const EventForm = ({
                 variant="outlined"
                 source={translatableField('name')}
                 label="events.fields.name.label"
-                validate={
-                  selectedLanguage === Language.Fi ? required() : undefined
-                }
+                isRequired={selectedLanguage === Language.Fi}
                 helperText={
                   isEditing ? 'events.fields.name.helperText' : undefined
                 }
@@ -106,7 +96,6 @@ const EventForm = ({
                 source={translatableField('shortDescription')}
                 label="events.fields.shortDescription.label"
                 helperText="events.fields.shortDescription.helperText"
-                validate={validateShortDescription}
                 multiline
                 fullWidth
               />
@@ -124,7 +113,7 @@ const EventForm = ({
                 label="events.fields.participantsPerInvite.label"
                 helperText="events.fields.participantsPerInvite.helperText"
                 choices={participantsPerInviteChoices}
-                validate={validateParticipantsPerInvite}
+                isRequired
                 fullWidth
               />
               <TicketSystemInput
@@ -146,7 +135,6 @@ const EventForm = ({
                           key="duration"
                           label="events.fields.duration.label"
                           helperText="events.fields.duration.helperText"
-                          validate={validateDuration}
                           style={{ width: '100%' }}
                         />,
                         <NumberInput
@@ -155,7 +143,7 @@ const EventForm = ({
                           key="capacityPerOccurrence"
                           label="events.fields.capacityPerOccurrence.label"
                           helperText="events.fields.capacityPerOccurrence.helperText"
-                          validate={validateCapacityPerOccurrence}
+                          isRequired
                           style={{ width: '100%' }}
                           // aria-describedby should be set automatically but it is not.
                           // Seems like a bug related to FormDataConsumer.
@@ -180,9 +168,6 @@ const EventForm = ({
                           style={{ width: '100%' }}
                           aria-describedby="ticketSystemEndTime-helper-text"
                           id="ticketSystemEndTime"
-                          validate={
-                            !isEditing ? validateTicketSystemEndTime : undefined
-                          }
                         />,
                       ]
                 }

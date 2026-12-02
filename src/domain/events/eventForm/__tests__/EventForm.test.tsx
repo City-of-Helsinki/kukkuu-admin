@@ -9,10 +9,16 @@ import {
   testDataProvider,
 } from 'react-admin';
 import { describe, it, expect, vi } from 'vitest';
+import * as apolloClient from '@apollo/client';
 
 import EventForm from '../EventForm';
 import i18nProvider from '../../../../common/translation/i18nProvider';
-import { TicketSystem } from '../../../api/generatedTypes/graphql';
+import {
+  EventGroupsDocument,
+  EventParticipantsPerInvite,
+  MyAdminProfileDocument,
+  TicketSystem,
+} from '../../../api/generatedTypes/graphql';
 import extendedDataProvider from '../../../../api/dataProvider';
 import * as apiUtils from '../../../../api/utils/apiUtils';
 
@@ -45,11 +51,13 @@ const renderEventForm = ({
   record,
   save: customSave,
   organisations = [organisation],
+  isCopy = false,
 }: {
   view: 'create' | 'edit';
   record?: RaRecord;
-  save?: (data: any) => Promise<any> | void;
+  save?: (data: Partial<RaRecord>) => Promise<unknown> | void;
   organisations?: RaRecord[];
+  isCopy?: boolean;
 }) => {
   const save = customSave ?? vi.fn();
   render(
@@ -60,7 +68,7 @@ const renderEventForm = ({
       <ResourceContextProvider value="events">
         <SaveContextProvider value={{ save }}>
           <RecordContextProvider value={record}>
-            <EventForm view={view} />
+            <EventForm view={view} isCopy={isCopy} />
           </RecordContextProvider>
         </SaveContextProvider>
       </ResourceContextProvider>
@@ -72,6 +80,8 @@ const renderEventForm = ({
 const eventWithName = {
   id: 'event-1',
   translations: { FI: { name: 'Test event' } },
+  participantsPerInvite: EventParticipantsPerInvite.ChildAndGuardian,
+  capacityPerOccurrence: 10,
 };
 
 describe('EventForm theme paths', () => {
@@ -360,6 +370,154 @@ describe('EventForm theme paths', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
 
       await waitFor(() => expect(save).toHaveBeenCalled());
+    });
+  });
+
+  describe('field validations', () => {
+    const validRecord = {
+      ...eventWithName,
+      themePaths: [rhythm],
+    };
+
+    it('does not save when shortDescription exceeds 160 characters', async () => {
+      const { save } = renderEventForm({
+        view: 'edit',
+        record: validRecord,
+      });
+
+      await screen.findByRole('combobox', { name: /^Teemapolut/ });
+
+      const shortDescInput = screen.getByLabelText(/^Lyhyt kuvaus/);
+      await userEvent.type(shortDescInput, 'a'.repeat(161));
+      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+      await waitFor(() => expect(shortDescInput).toBeInvalid());
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('does not save when participantsPerInvite is missing', async () => {
+      const { save } = renderEventForm({
+        view: 'edit',
+        record: { ...validRecord, participantsPerInvite: undefined },
+      });
+
+      await screen.findByRole('combobox', { name: /^Teemapolut/ });
+      await userEvent.type(screen.getByLabelText(/^Nimi/), ' updated');
+      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+      await waitFor(() =>
+        expect(
+          screen.getByRole('combobox', { name: /^Osallistujat kutsua kohden/ })
+        ).toBeInvalid()
+      );
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('does not save when duration is negative on an internal event', async () => {
+      const { save } = renderEventForm({
+        view: 'edit',
+        record: validRecord,
+      });
+
+      await screen.findByRole('combobox', { name: /^Teemapolut/ });
+
+      const durationInput = screen.getByLabelText(/^Kesto/);
+      await userEvent.type(durationInput, '-5');
+      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+      await waitFor(() => expect(durationInput).toBeInvalid());
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('does not save when capacityPerOccurrence is missing on an internal event', async () => {
+      const { save } = renderEventForm({
+        view: 'edit',
+        record: validRecord,
+      });
+
+      await screen.findByRole('combobox', { name: /^Teemapolut/ });
+
+      const capacityInput = screen.getByLabelText(/^Esiintymän kapasiteetti/);
+      await userEvent.clear(capacityInput);
+      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+      await waitFor(() => expect(capacityInput).toBeInvalid());
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('saves an external event without capacityPerOccurrence', async () => {
+      const { save } = renderEventForm({
+        view: 'edit',
+        record: {
+          ...validRecord,
+          capacityPerOccurrence: undefined,
+          ticketSystem: {
+            type: TicketSystem.Ticketmaster,
+            url: 'https://example.com',
+          },
+        },
+      });
+
+      await screen.findByRole('combobox', { name: /^Teemapolut/ });
+      await userEvent.type(screen.getByLabelText(/^Nimi/), ' updated');
+      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+      await waitFor(() => expect(save).toHaveBeenCalled());
+    });
+
+    it('does not save a copied event when projectId is missing', async () => {
+      const useQuerySpy = vi
+        .spyOn(apolloClient, 'useQuery')
+        .mockImplementation((query) => {
+          if (query === MyAdminProfileDocument) {
+            return {
+              data: {
+                myAdminProfile: {
+                  projects: {
+                    edges: [
+                      {
+                        node: {
+                          id: 'project-1',
+                          year: 2026,
+                          name: 'Project 1',
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            } as ReturnType<typeof apolloClient.useQuery>;
+          }
+          if (query === EventGroupsDocument) {
+            return {
+              data: { eventGroups: { edges: [] } },
+            } as ReturnType<typeof apolloClient.useQuery>;
+          }
+          return { data: undefined } as ReturnType<
+            typeof apolloClient.useQuery
+          >;
+        });
+
+      try {
+        const { save } = renderEventForm({
+          view: 'create',
+          isCopy: true,
+          record: { ...validRecord, projectId: '' },
+        });
+
+        await screen.findByRole('combobox', { name: /^Teemapolut/ });
+        await userEvent.type(screen.getByLabelText(/^Nimi/), ' copy');
+        await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+        await waitFor(() =>
+          expect(
+            screen.getByRole('combobox', { name: /^Project/i })
+          ).toBeInvalid()
+        );
+        expect(save).not.toHaveBeenCalled();
+      } finally {
+        useQuerySpy.mockRestore();
+      }
     });
   });
 });

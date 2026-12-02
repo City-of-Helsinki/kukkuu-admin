@@ -48,7 +48,7 @@ const Wrapper = ({
 };
 
 describe('ThemePathInput', () => {
-  it('requires a theme path when creating', async () => {
+  it('marks the input as required when creating', async () => {
     const onSubmit = vi.fn();
 
     render(
@@ -56,12 +56,12 @@ describe('ThemePathInput', () => {
         <ThemePathInput isEditing={false} />
       </Wrapper>
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
-    expect(
-      await screen.findByRole('combobox', { name: /^Teemapolut/ })
-    ).toBeInvalid();
-    expect(onSubmit).not.toHaveBeenCalled();
+    const combobox = await screen.findByRole('combobox', {
+      name: /^Teemapolut/,
+    });
+    const label = document.getElementById(`${combobox.id}-outlined-label`);
+    expect(label).toHaveTextContent(/Teemapolut\s*\*/);
   });
 
   it('submits the selected theme paths', async () => {
@@ -124,7 +124,7 @@ describe('ThemePathInput', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
   });
 
-  it('stays required when editing an event with theme paths', async () => {
+  it('stays marked as required when editing an event with theme paths', async () => {
     const onSubmit = vi.fn();
 
     render(
@@ -132,18 +132,11 @@ describe('ThemePathInput', () => {
         <ThemePathInput isEditing />
       </Wrapper>
     );
-    await userEvent.click(
-      await screen.findByRole('combobox', { name: /^Teemapolut/ })
-    );
-    await userEvent.click(
-      await screen.findByRole('option', { name: 'Rhythm' })
-    );
-    await userEvent.keyboard('{Escape}');
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
-    expect(
-      await screen.findByRole('combobox', { name: /^Teemapolut/ })
-    ).toBeInvalid();
-    expect(onSubmit).not.toHaveBeenCalled();
+    const combobox = await screen.findByRole('combobox', {
+      name: /^Teemapolut/,
+    });
+    const label = document.getElementById(`${combobox.id}-outlined-label`);
+    expect(label).toHaveTextContent(/Teemapolut\s*\*/);
   });
 });

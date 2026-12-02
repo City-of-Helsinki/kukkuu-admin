@@ -1,6 +1,9 @@
 import moment from 'moment-timezone';
 
-import { TicketSystem } from '../../api/generatedTypes/graphql';
+import {
+  EventParticipantsPerInvite,
+  TicketSystem,
+} from '../../api/generatedTypes/graphql';
 import {
   validateEvent,
   validateTicketSystemEndTime,
@@ -13,6 +16,8 @@ describe('event field validations', () => {
       translations: { FI: { name: 'Test event' } },
       organisationId: 'org-1',
       themePathIds: ['rhythm'],
+      participantsPerInvite: EventParticipantsPerInvite.ChildAndGuardian,
+      capacityPerOccurrence: 10,
     };
 
     it('should return an error object when the Finnish name is missing', () => {
@@ -166,6 +171,114 @@ describe('event field validations', () => {
             url: 'www.google.com',
           },
         })
+      ).toEqual({});
+    });
+
+    it('should return error when shortDescription exceeds 160 characters in any language', () => {
+      const tooLong = 'a'.repeat(161);
+      expect(
+        validateEvent({
+          ...validEvent,
+          translations: {
+            FI: { name: 'Test event', shortDescription: tooLong },
+            EN: { shortDescription: tooLong },
+          },
+        })
+      ).toEqual({
+        translations: {
+          FI: {
+            shortDescription: {
+              message: 'ra.validation.maxLength',
+              args: { max: 160 },
+            },
+          },
+          EN: {
+            shortDescription: {
+              message: 'ra.validation.maxLength',
+              args: { max: 160 },
+            },
+          },
+        },
+      });
+    });
+
+    it('should allow shortDescription up to 160 characters', () => {
+      expect(
+        validateEvent({
+          ...validEvent,
+          translations: {
+            FI: { name: 'Test event', shortDescription: 'a'.repeat(160) },
+          },
+        })
+      ).toEqual({});
+    });
+
+    it('should require participantsPerInvite', () => {
+      expect(
+        validateEvent({ ...validEvent, participantsPerInvite: undefined })
+      ).toEqual({
+        participantsPerInvite: 'ra.validation.required',
+      });
+    });
+
+    it('should validate duration is non-negative for internal events and ignore it for external events', () => {
+      expect(validateEvent({ ...validEvent, duration: -1 })).toEqual({
+        duration: { message: 'ra.validation.minValue', args: { min: 0 } },
+      });
+      expect(validateEvent({ ...validEvent, duration: 0 })).toEqual({});
+      expect(validateEvent({ ...validEvent, duration: null })).toEqual({});
+      expect(
+        validateEvent({
+          ...validEvent,
+          duration: -1,
+          ticketSystem: { type: TicketSystem.Ticketmaster },
+        })
+      ).toEqual({});
+    });
+
+    it('should require non-negative capacityPerOccurrence for internal events only', () => {
+      expect(
+        validateEvent({ ...validEvent, capacityPerOccurrence: undefined })
+      ).toEqual({
+        capacityPerOccurrence: 'ra.validation.required',
+      });
+      expect(
+        validateEvent({ ...validEvent, capacityPerOccurrence: -1 })
+      ).toEqual({
+        capacityPerOccurrence: {
+          message: 'ra.validation.minValue',
+          args: { min: 0 },
+        },
+      });
+      expect(
+        validateEvent({ ...validEvent, capacityPerOccurrence: 0 })
+      ).toEqual({});
+      expect(
+        validateEvent({
+          ...validEvent,
+          capacityPerOccurrence: undefined,
+          ticketSystem: { type: TicketSystem.Ticketmaster },
+        })
+      ).toEqual({});
+    });
+
+    it('should require projectId only when isCopy is true', () => {
+      expect(
+        validateEvent({ ...validEvent, projectId: undefined }, { isCopy: true })
+      ).toEqual({
+        projectId: 'ra.validation.required',
+      });
+      expect(
+        validateEvent(
+          { ...validEvent, projectId: 'project-1' },
+          { isCopy: true }
+        )
+      ).toEqual({});
+      expect(
+        validateEvent(
+          { ...validEvent, projectId: undefined },
+          { isCopy: false }
+        )
       ).toEqual({});
     });
   });

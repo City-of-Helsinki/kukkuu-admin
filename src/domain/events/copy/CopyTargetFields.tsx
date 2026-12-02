@@ -1,4 +1,4 @@
-import { SelectInput, useInput, required, useTranslate } from 'react-admin';
+import { SelectInput, useInput, useTranslate } from 'react-admin';
 import { useQuery } from '@apollo/client';
 import { useFormContext } from 'react-hook-form';
 import { useEffect, useRef } from 'react';
@@ -115,7 +115,7 @@ export const CopyTargetFields = ({
         choices={projects}
         optionText={(choice) => `${choice.year} ${choice.name}`}
         optionValue="id"
-        validate={required()}
+        isRequired
         helperText={translate('events.copy.projectHelperText')}
         fullWidth
       />
