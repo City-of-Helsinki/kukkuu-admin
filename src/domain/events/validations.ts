@@ -81,14 +81,28 @@ export const validateEvent = (
       };
     }
   }
+  if (!hasInternalTicketSystem(values) && values?.ticketSystem?.url) {
+    const urlError = validateUrl(values.ticketSystem.url);
+    if (urlError) {
+      errors.ticketSystem = {
+        ...(typeof errors.ticketSystem === 'object' &&
+        errors.ticketSystem !== null
+          ? errors.ticketSystem
+          : {}),
+        url: urlError,
+      };
+    }
+  }
   return errors;
 };
 
-export const validateUrl = (input: string) => {
+export const validateUrl = (input?: string | null) => {
+  const trimmed = input?.trim();
+  if (!trimmed) return undefined;
   const error = 'events.validationErrors.url';
   let url;
   try {
-    url = new URL(input);
+    url = new URL(trimmed);
   } catch (_) {
     return error;
   }
