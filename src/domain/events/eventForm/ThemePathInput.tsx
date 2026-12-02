@@ -1,7 +1,6 @@
 import {
   ReferenceArrayInput,
   SelectArrayInput,
-  required,
   useRecordContext,
 } from 'react-admin';
 
@@ -33,7 +32,7 @@ const ThemePathInput = ({ isEditing }: Props) => {
         optionText="name"
         label="events.fields.themePaths.label"
         defaultValue={initialThemePathIds}
-        validate={isOptional ? undefined : required()}
+        isRequired={!isOptional}
         helperText={
           isOptional ? 'events.fields.themePaths.optionalHelperText' : undefined
         }
