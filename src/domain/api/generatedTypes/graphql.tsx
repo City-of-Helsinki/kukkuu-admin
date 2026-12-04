@@ -14,9 +14,28 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
+  /**
+   * The `Date` scalar type represents a Date
+   * value as specified by
+   * [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+   */
   Date: { input: any; output: any; }
+  /**
+   * The `DateTime` scalar type represents a DateTime
+   * value as specified by
+   * [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+   */
   DateTime: { input: any; output: any; }
+  /**
+   * The `Time` scalar type represents a Time value as
+   * specified by
+   * [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+   */
   Time: { input: any; output: any; }
+  /**
+   * Create scalar that ignores normal serialization/deserialization, since
+   * that will be handled by the multipart request spec
+   */
   Upload: { input: any; output: any; }
 };
 
@@ -64,6 +83,7 @@ export type AddChildMutationInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   postalCode: Scalars['String']['input'];
   relationship?: InputMaybe<RelationshipInput>;
+  themePathId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type AddChildMutationPayload = {
@@ -218,6 +238,7 @@ export type ChildInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   postalCode: Scalars['String']['input'];
   relationship?: InputMaybe<RelationshipInput>;
+  themePathId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type ChildNode = Node & {
@@ -246,6 +267,7 @@ export type ChildNode = Node & {
   postalCode: Scalars['String']['output'];
   project: ProjectNode;
   relationships: RelationshipNodeConnection;
+  themePath: Maybe<ThemePathNode>;
   /** All upcoming events and event groups for the child's project. NOTE: Does NOT take yearly enrolment limits into account. */
   upcomingEventsAndEventGroups: Maybe<EventOrEventGroupConnection>;
   updatedAt: Scalars['DateTime']['output'];
@@ -636,6 +658,7 @@ export type EventGroupNodeEnrolmentDeniedReasonArgs = {
 
 export type EventGroupNodeEventsArgs = {
   accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  adminOnly: InputMaybe<Scalars['Boolean']['input']>;
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   childId: InputMaybe<Scalars['ID']['input']>;
@@ -1765,6 +1788,7 @@ export type QueryEventGroupsArgs = {
 
 export type QueryEventsArgs = {
   accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  adminOnly: InputMaybe<Scalars['Boolean']['input']>;
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   childId: InputMaybe<Scalars['ID']['input']>;
@@ -1783,6 +1807,7 @@ export type QueryEventsArgs = {
 
 
 export type QueryEventsAndEventGroupsArgs = {
+  adminOnly: InputMaybe<Scalars['Boolean']['input']>;
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
@@ -2233,6 +2258,7 @@ export type UpdateChildMutationInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   postalCode?: InputMaybe<Scalars['String']['input']>;
   relationship?: InputMaybe<RelationshipInput>;
+  themePathId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type UpdateChildMutationPayload = {
@@ -3103,7 +3129,7 @@ export const EventGroupDocument = gql`
       shortDescription
       description
     }
-    events {
+    events(adminOnly: true) {
       edges {
         node {
           ...EventGroupEventFragment
@@ -3287,7 +3313,7 @@ export type DeleteEventMutationResult = Apollo.MutationResult<DeleteEventMutatio
 export type DeleteEventMutationOptions = Apollo.BaseMutationOptions<DeleteEventMutation, DeleteEventMutationVariables>;
 export const EventsDocument = gql`
     query Events($projectId: ID) {
-  events(projectId: $projectId) {
+  events(projectId: $projectId, adminOnly: true) {
     edges {
       node {
         id
@@ -3408,7 +3434,7 @@ export const EventDocument = gql`
 export type EventQueryResult = Apollo.QueryResult<EventQuery, EventQueryVariables>;
 export const EventsAndEventGroupsDocument = gql`
     query EventsAndEventGroups($projectId: ID) {
-  eventsAndEventGroups(projectId: $projectId) {
+  eventsAndEventGroups(projectId: $projectId, adminOnly: true) {
     edges {
       node {
         ... on EventNode {
@@ -3418,7 +3444,7 @@ export const EventsAndEventGroupsDocument = gql`
           id
           name
           publishedAt
-          events {
+          events(adminOnly: true) {
             edges {
               node {
                 ...EventFragment

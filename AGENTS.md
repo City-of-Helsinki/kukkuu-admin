@@ -34,7 +34,7 @@ You are working on `kukkuu-admin`, the administrative and event management dashb
   - A project configuration defines how many times a child can enrol per year (usually twice).
   - A child can participate in only **one** event per event group. If only one event group is published (e.g., for a spring season), a child can participate only once during that season since all available events fall under that single group.
 - **Visibility Rules (Events vs Enrolments)**:
-  - Published events and occurrences remain globally visible so the public UI and other event organizers can view them.
+  - In the backend API, published events and occurrences remain globally visible for the public UI. In `kukkuu-admin`, event list queries pass `adminOnly: true` so non-system-administrators only receive events belonging to their assigned organisations (events they can administer).
   - Unpublished events and occurrences are strictly isolated. Only system administrators and users who are members of the event's designated organisation can view or administer them.
   - Enrolment and attendee data are **never** globally visible, regardless of the event's publish state. Only system administrators and members of the event's organisation can access them.
 

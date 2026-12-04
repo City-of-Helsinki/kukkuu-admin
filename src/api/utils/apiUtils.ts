@@ -16,6 +16,25 @@ import type {
   ApiConnection,
 } from '../types';
 
+const isPermissionDeniedError = (error: unknown): boolean => {
+  const graphQLErrors = (
+    error as { graphQLErrors?: { extensions?: { code?: string } }[] }
+  )?.graphQLErrors;
+  return Boolean(
+    graphQLErrors?.some(
+      (graphQLError) =>
+        graphQLError?.extensions?.code === 'PERMISSION_DENIED_ERROR'
+    )
+  );
+};
+
+const toHttpError = (error: any): HttpError => {
+  if (isPermissionDeniedError(error)) {
+    return new HttpError('api.error.permissionDenied', 403);
+  }
+  return new HttpError(error?.message || API_ERROR_MESSAGE, error?.status);
+};
+
 /**
  * Add generic error handler for Apollo query
  * with error match with React-admin error handling standard
@@ -28,7 +47,7 @@ export const queryHandler = async (
     const res = await client.query(queryOptions);
     return res;
   } catch (error: any) {
-    throw new HttpError(error.message || API_ERROR_MESSAGE, error.status);
+    throw toHttpError(error);
   }
 };
 
@@ -38,7 +57,7 @@ export const mutationHandler = async (
   try {
     return await client.mutate(mutationOptions);
   } catch (error: any) {
-    throw new HttpError(error.message || API_ERROR_MESSAGE, error.status);
+    throw toHttpError(error);
   }
 };
 
