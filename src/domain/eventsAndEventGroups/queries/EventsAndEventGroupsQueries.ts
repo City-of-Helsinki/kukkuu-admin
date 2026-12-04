@@ -27,7 +27,7 @@ const EventFragment = gql`
 
 export const eventsAndEventGroupsQuery = gql`
   query EventsAndEventGroups($projectId: ID) {
-    eventsAndEventGroups(projectId: $projectId) {
+    eventsAndEventGroups(projectId: $projectId, adminOnly: true) {
       edges {
         node {
           ... on EventNode {
@@ -37,7 +37,7 @@ export const eventsAndEventGroupsQuery = gql`
             id
             name
             publishedAt
-            events {
+            events(adminOnly: true) {
               edges {
                 node {
                   ...EventFragment

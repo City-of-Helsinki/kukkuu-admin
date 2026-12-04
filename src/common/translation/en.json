@@ -714,5 +714,10 @@
       "back": "Back to dashboard",
       "unknownProject": "Unknown project"
     }
+  },
+  "api": {
+    "error": {
+      "permissionDenied": "You do not have permission to view or modify this information."
+    }
   }
 }

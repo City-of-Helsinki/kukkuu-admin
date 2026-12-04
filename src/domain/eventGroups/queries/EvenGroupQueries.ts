@@ -38,7 +38,7 @@ export const eventGroupQuery = gql`
         shortDescription
         description
       }
-      events {
+      events(adminOnly: true) {
         edges {
           node {
             ...EventGroupEventFragment

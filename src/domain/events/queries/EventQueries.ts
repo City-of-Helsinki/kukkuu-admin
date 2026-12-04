@@ -2,7 +2,7 @@ import { gql } from '@apollo/client';
 
 export const eventsQuery = gql`
   query Events($projectId: ID) {
-    events(projectId: $projectId) {
+    events(projectId: $projectId, adminOnly: true) {
       edges {
         node {
           id
