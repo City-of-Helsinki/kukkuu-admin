@@ -709,5 +709,10 @@
       "back": "Takaisin etusivulle",
       "unknownProject": "Tuntematon projekti"
     }
+  },
+  "api": {
+    "error": {
+      "permissionDenied": "Sinulla ei ole oikeuksia näiden tietojen katseluun tai muokkaamiseen."
+    }
   }
 }

@@ -35,16 +35,10 @@ const handleApolloError: ErrorHandler = ({
         // We don't need to wait for async func to finish. Fire and Forget.
         void authService.resetAuthState();
       } else if (errorCode === 'PERMISSION_DENIED_ERROR') {
-        // Most permission errors happen when user authentication
-        // expires or when the user accesses the application before
-        // authentication. Due to how react-admin's optimistic nature,
-        // these errors can happen with practically any call. Permission
-        // errors end up creating a lot of noise in Sentry, so it's
-        // worth it to ignore them in our opinion even with the chance
-        // that we miss a few edge cases.
+        // Most permission errors happen when the user lacks permissions for a
+        // specific resource or field. Permission errors end up creating a lot
+        // of noise in Sentry, so ignore them there without logging the user out.
         console.error('Permissions denied');
-        // We don't need to wait for async func to finish. Fire and Forget.
-        void authService.resetAuthState();
       } else {
         const { extensions, locations, message, path } = graphQLError;
 

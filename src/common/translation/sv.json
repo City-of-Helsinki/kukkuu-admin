@@ -714,5 +714,10 @@
       "back": "Tillbaka till startsidan",
       "unknownProject": "Okänt projekt"
     }
+  },
+  "api": {
+    "error": {
+      "permissionDenied": "Du har inte behörighet att visa eller ändra denna information."
+    }
   }
 }

@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/browser';
 import { waitFor } from '@testing-library/react';
 
+import authService from '../../../domain/authentication/authService';
 import Config from '../../../domain/config';
 import handleError from '../handleApolloError';
 
@@ -80,6 +81,9 @@ describe('client', () => {
       it('should ignore JWT expiration and PERMISSION_DENIED errors', () => {
         const captureExceptionSpy = vi.spyOn(Sentry, 'captureException');
         const captureMessageSpy = vi.spyOn(Sentry, 'captureMessage');
+        const resetAuthStateSpy = vi
+          .spyOn(authService, 'resetAuthState')
+          .mockResolvedValue();
         const graphQLErrors = [
           {
             message: 'Invalid Authorization header. JWT has expired.',
@@ -103,6 +107,49 @@ describe('client', () => {
 
         expect(captureExceptionSpy).toHaveBeenCalledTimes(0);
         expect(captureMessageSpy).toHaveBeenCalledTimes(0);
+        // Only the two expired-auth errors should reset auth state, not PERMISSION_DENIED_ERROR
+        expect(resetAuthStateSpy).toHaveBeenCalledTimes(2);
+      });
+
+      it('should not reset auth state on PERMISSION_DENIED_ERROR', () => {
+        const resetAuthStateSpy = vi
+          .spyOn(authService, 'resetAuthState')
+          .mockResolvedValue();
+
+        handleError({
+          graphQLErrors: [
+            {
+              message: 'An unknown error occurred.',
+              extensions: {
+                code: 'PERMISSION_DENIED_ERROR',
+              },
+            },
+          ],
+          operation,
+        });
+
+        expect(resetAuthStateSpy).not.toHaveBeenCalled();
+      });
+
+      it('should reset auth state on AUTHENTICATION_ERROR', () => {
+        vi.spyOn(Sentry, 'withScope').mockImplementation((cb) => cb(mockScope));
+        const resetAuthStateSpy = vi
+          .spyOn(authService, 'resetAuthState')
+          .mockResolvedValue();
+
+        handleError({
+          graphQLErrors: [
+            {
+              message: 'Invalid token',
+              extensions: {
+                code: 'AUTHENTICATION_ERROR',
+              },
+            },
+          ],
+          operation,
+        });
+
+        expect(resetAuthStateSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should send all errors in development mode', () => {
