@@ -25,7 +25,28 @@ export function eventGroupsDetailPage(page: Page) {
       name: /Julkaise tapahtumaryhmä/i,
     }),
     publishConfirmButton: page.getByRole('button', { name: 'Vahvista' }),
+    registrationOpensAtDateInput: page.getByLabel(
+      /Ilmoittautumisen alkamispäivä/
+    ),
+    registrationOpensAtTimeInput: page.getByLabel(
+      /Ilmoittautumisen alkamiskellonaika/
+    ),
   };
+}
+
+/** Fills the publish dialog's registration opening time with tomorrow at 12:00. */
+export async function fillRegistrationOpensAt(page: Page) {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const date = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(
+    tomorrow.getDate()
+  )}`;
+
+  const { registrationOpensAtDateInput, registrationOpensAtTimeInput } =
+    eventGroupsDetailPage(page);
+  await registrationOpensAtDateInput.fill(date);
+  await registrationOpensAtTimeInput.fill('12:00');
 }
 
 export function eventGroupsCreatePage(page: Page) {
@@ -63,6 +84,10 @@ export async function createEventGroup(
   await form.shortDescriptionInput.fill(values.shortDescription);
   await form.descriptionInput.fill(values.description);
   await form.submitButton.click();
+  await page.waitForURL(
+    (url) => !url.pathname.startsWith('/event-groups/create')
+  );
+  await expect(page).toHaveURL(/\/event-groups\/[^/]+\/show/);
 }
 
 export async function deleteEventGroup(page: Page): Promise<void> {
@@ -71,6 +96,8 @@ export async function deleteEventGroup(page: Page): Promise<void> {
   const edit = eventGroupsEditPage(page);
   await edit.deleteButton.click();
   await edit.confirmDeleteButton.click();
+  await page.waitForURL(/\/events-and-event-groups$/);
+  await expect(eventsListPage(page).title).toBeVisible();
 }
 
 type CreateEvent = {
@@ -89,4 +116,6 @@ export async function createEventInEventGroup(
 
   await fillEventCreationForm(page, event);
   await eventsCreatePage(page).submitButton.click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/events/create'));
+  await expect(page).toHaveURL(/\/event-groups\/[^/]+\/show/);
 }

@@ -9,13 +9,39 @@
     "authError": {
       "title": "Kirjautuminen epäonnistui",
       "description": "Kirjaudu ulos ja yritä uudelleen",
+
       "logOut": "Kirjaudu ulos"
     },
     "unauthorizedPage": {
       "backToLoginPage": "Takaisin kirjautumissivulle",
       "contactEmail": "kulttuurin.kummilapset@hel.fi",
       "content": "Käyttäjätunnuksellasi ei ole käyttöoikeutta Kulttuurin kummilapset -palvelun ylläpitoon. Mikäli tarvitset käyttöoikeuden, ole yhteydessä osoitteeseen",
+      "noOrganisationContent": "Käyttäjätunnuksellesi ei ole määritetty organisaatiota. Tapahtumajärjestäjänä sinun tulee edustaa vähintään yhtä organisaatiota käyttääksesi Kulttuurin kummilapset -palvelun ylläpitoa. Mikäli tarvitset käyttöoikeuden, ole yhteydessä osoitteeseen",
+      "noOrganisationTitle": "Ei organisaatiota",
       "title": "Ei käyttöoikeutta"
+    }
+  },
+  "arrivalMetrics": {
+    "peopleArrived": {
+      "label": "Saapuneet henkilöt",
+      "tooltip": "Paikalle saapuneiden lasten ja aikuisten yhteenlaskettu paikkamäärä (tai manuaalisesti korvattu luku, jos asetettu)."
+    },
+    "seatsReserved": {
+      "label": "Varatut paikat",
+      "tooltip": "Kaikkien ilmoittautumisten varaamat fyysiset paikat suhteessa salin kapasiteettiin."
+    },
+    "spaceLeft": {
+      "label": "Tilaa jäljellä",
+      "tooltip": "Esiintymän fyysinen kokonaiskapasiteetti miinus tähän mennessä saapuneet henkilöt."
+    },
+    "expectedRemaining": {
+      "label": "Vielä odotettavissa",
+      "tooltip": "Käsittelemättömien (ei vielä saapuneiksi tai saapumattomiksi merkittyjen) lippujen varatut paikat."
+    },
+    "ticketsHandled": {
+      "label": "Lippuja käsitelty",
+      "tooltip": "Saapuneiksi tai saapumattomiksi merkittyjen lippujen määrä suhteessa kaikkiin ilmoittautumisiin.",
+      "value": "%{handled} / %{total} (%{remaining} odottaa, %{arrivedTickets} saapunut)"
     }
   },
   "children": {
@@ -59,12 +85,30 @@
     "fields": {
       "attended": {
         "label": "Paikallaolo"
+      },
+      "arrivedChildrenCount": {
+        "label": "Saapuneet lapset",
+        "tooltip": "Tällä ilmoittautumisella saapuneiden lasten määrä (0 – varattujen lasten määrä)."
+      },
+      "arrivedGuardiansCount": {
+        "label": "Saapuneet aikuiset",
+        "tooltip": "Tällä ilmoittautumisella saapuneiden aikuisten määrä (0 – varattujen aikuisten määrä)."
+      },
+      "totalSeats": {
+        "label": "Paikkoja"
       }
     }
   },
   "events": {
+    "copy": {
+      "title": "Kopioinnin kohde",
+      "description": "Valitse kohde, johon haluat kopioida.",
+      "eventGroupHelperText": "Tapahtumaryhmä valitussa projektissa.",
+      "projectHelperText": "Valitse nykyinen projekti kopioidaksesi tapahtuman sen sisälle, tai valitse toinen projekti kopioidaksesi toiselle vuodelle."
+    },
     "actions": {
-      "create": "Uusi tapahtuma"
+      "create": "Uusi tapahtuma",
+      "copy": "Kopioi uudeksi"
     },
     "create": {
       "aside": {
@@ -72,12 +116,14 @@
       },
       "title": "Luo tapahtuma"
     },
+    "organisation": { "label": "Organisaatio" },
     "edit": {
       "title": "Muokkaa tapahtumaa"
     },
+    "occurrenceNotice": "Määritä kielet ja saavutettavuus tapahtuman esiintymistä tapahtuman tallentamisen jälkeen.",
     "fields": {
       "capacityPerOccurrence": {
-        "helperText": "Montako ilmoittautumista tapahtumaesiintymään vastaanotetaan. Huomioithan että todellinen osallistujamäärä on kapasiteetti kerrottuna sillä montako henkilöä kutsua kohti tapahtumaan voi osallistua. Voit halutessasi muuttaa kapasiteettia myös esiintymäkohtaisesti.",
+        "helperText": "Tapahtuman fyysinen kokonaispaikkamäärä. Jokainen ilmoittautuminen varaa vähintään 2 paikkaa (1 lapsi + 1 huoltaja). Voit halutessasi muuttaa kapasiteettia myös esiintymäkohtaisesti.",
         "label": "Esiintymän kapasiteetti"
       },
       "description": {
@@ -121,13 +167,13 @@
       "occurrences": {
         "label": "Esiintymät"
       },
+      "organisation": {
+        "label": "Organisaatio"
+      },
       "participantsPerInvite": {
         "choices": {
           "CHILD_AND_GUARDIAN": {
             "label": "1 lapsi + 1 aikuinen"
-          },
-          "CHILD_AND_1_OR_2_GUARDIANS": {
-            "label": "1 lapsi + 1–2 aikuista"
           },
           "FAMILY": {
             "label": "Perhe"
@@ -145,9 +191,18 @@
           "NOT_PUBLISHED": "Ei julkaistu"
         }
       },
+      "registrationOpensAt": {
+        "label": "Ilmoittautuminen alkaa",
+        "notSet": "Ei asetettu"
+      },
       "shortDescription": {
         "helperText": "Tämä näkyy kummilapsen omalla sivulla ilmestyvässä kutsussa. Maksimissaan 140 merkkiä",
         "label": "Lyhyt kuvaus"
+      },
+      "themePaths": {
+        "label": "Teemapolut",
+        "notSet": "Ei teemapolkuja",
+        "optionalHelperText": "Tällä tapahtumalla ei ole vielä teemapolkuja. Teemapolun valinta ei ole pakollista muokattaessa."
       },
       "totalCapacity": {
         "label": "Kokonaiskapasiteetti",
@@ -181,14 +236,16 @@
       },
       "ticketSystemEndTime": {
         "label": "Loppuaika",
-        "helperText": "Tämän ajankohdan jälkeen tapahtuma poistuu tapahtumakutsuista ja tulevista tapahtumista."
+        "helperText": "Tämän ajankohdan jälkeen tapahtuma poistuu tapahtumakutsuista ja tulevista tapahtumista.",
+        "pastErrorMessage": "Loppuaika ei saa olla menneisyydessä"
       },
       "ticketSystemUrl": {
         "label": "Tapahtuman URL-osoite lippujärjestelmässä"
       }
     },
     "list": {
-      "title": "Tapahtumat"
+      "title": "Tapahtumat",
+      "description": "Näet vain tapahtumat, jotka kuuluvat edustamiisi organisaatioihin."
     },
     "show": {
       "publish": {
@@ -197,6 +254,7 @@
         },
         "confirm": {
           "content": "Oletko varma, että haluat julkaista tämän tapahtuman?",
+          "registrationOpensAtHelperText": "Tapahtuma tulee näkyviin julkaistaessa, mutta ilmoittautuminen siihen alkaa vasta valittuna ajankohtana.",
           "title": "Julkaise tapahtuma \"%{eventName}\""
         },
         "onFailure": {
@@ -211,7 +269,7 @@
       }
     },
     "validationErrors": {
-      "url": "Virheellinen URL-osoite"
+      "url": "Virheellinen URL-osoite. Osoitteen täytyy alkaa https://"
     }
   },
   "guardian": {
@@ -231,7 +289,8 @@
         "eventsNotReadyError": "Kaikki tapahtumat eivät ole valmiita julkaisua varten.",
         "confirm": {
           "title": "Julkaise tapahtumaryhmä \"%{eventGroupName}\"",
-          "content": "Oletko varma, että haluat julkaista tämän tapahtumaryhmän?"
+          "content": "Oletko varma, että haluat julkaista tämän tapahtumaryhmän?",
+          "registrationOpensAtHelperText": "Koskee vain ryhmän tapahtumia, joita ei ole vielä julkaistu. Jo julkaistujen tapahtumien ilmoittautumisen alkamisaika säilyy ennallaan."
         }
       },
       "addEvent": {
@@ -297,6 +356,9 @@
       }
     },
     "fields": {
+      "organisation": {
+        "label": "Organisaatio"
+      },
       "project": {
         "year": {
           "label": "Vuosiryhmä"
@@ -388,6 +450,7 @@
     "create": {
       "title": "Lisää esiintymä"
     },
+    "organisation": { "label": "Organisaatio" },
     "edit": {
       "delete": {
         "confirm": {
@@ -398,16 +461,46 @@
     },
     "fields": {
       "capacity": {
-        "label": "Paikkoja"
+        "label": "Paikkoja",
+        "tooltip": "Esiintymän fyysinen kokonaispaikkamäärä."
       },
       "capacityOverride": {
         "label": "Esiintymäkohtainen kapasiteetti",
-        "helperText": "Voit halutessasi muuttaa yksittäisen esiintymän kapasiteettia tapahtuman oletusarvosta (%{capacityPerOccurrence}). Tämä ei vaikuta muihin esiintymiin."
+        "helperText": "Esiintymän fyysinen kokonaispaikkamäärä. Korvaa tapahtuman paikkamäärän (%{capacityPerOccurrence}). Jokainen ilmoittautuminen varaa vähintään 2 paikkaa (1 lapsi + 1 huoltaja). Tämä ei vaikuta muihin esiintymiin."
+      },
+      "attendedCountOverride": {
+        "label": "Saapujamäärän korvaus (paikat)",
+        "childrenLabel": "Saapuneiden lasten korvaus",
+        "adultsLabel": "Saapuneiden aikuisten korvaus",
+        "helperText": "Valinnainen manuaalinen määrä raportteihin ja ylläpitoon, esim. jos lipuntarkastus ei ollut käytössä. Tyhjennä molemmat kentät palauttaaksesi lasketun määrän.",
+        "formWarning": "Huom: Jos käytät korvauskenttiä, sekä lasten että aikuisten määrä on täytettävä. Kun korvaus on käytössä, esiintymän ilmoittautumistaulukon saapujamääriä EI lasketa mukaan yhteismääriin eikä raportteihin.",
+        "bothRequired": "Sekä lasten että aikuisten korvauskenttä on täytettävä, tai molemmat jätettävä tyhjiksi.",
+        "badge": "Korvattu (laskettu: %{calculated})",
+        "shortBadge": "Korvattu",
+        "tooltip": "Manuaalisesti korvattu (ilmoittautumisista laskettu: %{calculated})",
+        "tooltipWithBreakdown": "Manuaalisesti korvattu: %{children} lasta, %{adults} aikuista (ilmoittautumisista laskettu: %{calculated}). Ilmoittautumistaulukon saapujia ei lasketa.",
+        "alert": "Saapujamäärä on korvattu manuaalisesti arvoon %{override} (ilmoittautumisista laskettu: %{calculated}). Alla olevan ilmoittautumistaulukon saapujamääriä ei lasketa mukaan yhteismääriin eikä raportteihin.",
+        "alertWithBreakdown": "Saapujamäärä on korvattu manuaalisesti arvoon %{override} (%{children} lasta, %{adults} aikuista; ilmoittautumisista laskettu: %{calculated}). Alla olevan ilmoittautumistaulukon saapujamääriä ei lasketa mukaan yhteismääriin eikä raportteihin."
+      },
+      "arrivalSummary": {
+        "label": "Saapumis- ja paikkatilanne"
+      },
+      "accessibilities": {
+        "label": "Saavutettavuus",
+        "notSet": "Ei saavutettavuustietoja"
+      },
+      "languages": {
+        "label": "Kielet"
+      },
+      "seatCount": {
+        "label": "Varatut paikat"
       },
       "children": {
-        "label": "Osallistujat"
+        "label": "Ilmoittautumisten lukumäärä"
       },
       "enrolments": {
+        "overrideActiveWarning": "Esiintymäkohtainen saapujamäärän korvaus on käytössä (yhteensä %{override}). Tämän ilmoittautumistaulukon saapujamääriä EI lasketa mukaan esiintymän yhteismääriin eikä raportteihin.",
+        "arrivedCountsInfo": "Saapuneiden lasten ja aikuisten määrät kertovat, kuinka monta henkilöä kultakin ilmoittautumiselta saapui paikalle. Valinta 'Kyllä' täyttää varatut määrät oletuksena, ja määriä voi muokata rivi kerrallaan, jos kaikki eivät päässeet paikalle. Jos esiintymälle on asetettu saapujamäärän korvaus, yhteismäärät ja raportit käyttävät korvattua arvoa näiden rivikohtaisten määrien sijaan.",
         "fields": {
           "attended": {
             "choices": {
@@ -419,7 +512,7 @@
         }
       },
       "enrolmentsCount": {
-        "label": "Ilmoittautuneet"
+        "label": "Ilmoittautumisten lukumäärä"
       },
       "attendedEnrolmentsCount": {
         "label": "Läsnäolijoita"
@@ -439,12 +532,14 @@
             "errorMessage": "Päivämäärä tulee antaa muodossa pp.kk.vvvv",
             "format": "pp.kk.vvvv",
             "helperText": "Tapahtuman päivämäärä",
-            "label": "Päivämäärä"
+            "label": "Päivämäärä",
+            "pastErrorMessage": "Päivämäärä ei saa olla menneisyydessä"
           },
           "time": {
             "errorMessage": "Kellonaika tulee antaa muodossa tt:mm",
             "format": "tt:mm",
-            "label": "Kellonaika"
+            "label": "Kellonaika",
+            "pastErrorMessage": "Kellonaika ei saa olla menneisyydessä"
           }
         },
         "helperText": "Tapahtuman alkamiskellonaika",
@@ -472,6 +567,7 @@
       },
       "title": "Luo uusi tapahtumapaikka"
     },
+    "organisation": { "label": "Organisaatio" },
     "edit": {
       "title": "Muokkaa tapahtumapaikkaa"
     },
@@ -519,19 +615,47 @@
     }
   },
   "generic": {
-    "all": "Kaikki"
+    "all": "Kaikki",
+    "publishDialog": {
+      "date": {
+        "label": "Ilmoittautumisen alkamispäivä"
+      },
+      "time": {
+        "label": "Ilmoittautumisen alkamiskellonaika",
+        "format": "tt:mm",
+        "errorMessage": "Kellonaika tulee antaa muodossa tt:mm"
+      },
+      "pastErrorMessage": "Ilmoittautumisen alkamisaika ei saa olla menneisyydessä"
+    }
   },
   "ticketValidation": {
     "valid": "Lippu on voimassa",
     "invalid": "Lippu ei ole voimassa",
     "error": "Lipun tarkistaminen epäonnistui",
+    "savedStatus": "Tallennettu saapuminen: %{children} lasta, %{adults} aikuista",
+    "arrivedChildren": {
+      "label": "Saapuneet lapset",
+      "helperText": "Varattu: %{booked}",
+      "decrement": "Vähennä saapuneita lapsia",
+      "increment": "Lisää saapuneita lapsia"
+    },
+    "arrivedAdults": {
+      "label": "Saapuneet aikuiset",
+      "helperText": "Varattu: %{booked}",
+      "decrement": "Vähennä saapuneita aikuisia",
+      "increment": "Lisää saapuneita aikuisia"
+    },
     "updateTicketAttended": {
       "onSuccess": {
         "attendedMessage": "Lipun omistaja on nyt merkitty saapuneeksi",
+        "attendedWithCountsMessage": "Saapuminen tallennettu: %{children} lasta, %{adults} aikuista",
         "unattendedMessage": "Lipun omistaja on nyt merkitty saapumattomaksi"
       },
       "onError": {
         "message": "Lipun käsittely päätyi virheeseen, eikä saapumisen tilaa voitu päivittää"
+      },
+      "saveButton": {
+        "label": "Tallenna saapuminen"
       },
       "switchButton": {
         "label": "Lipun omistaja saapunut paikalle"
@@ -574,6 +698,21 @@
         "error": "Kriittinen virhe salasanojen lisäämisessä",
         "success": "Salasanat lisätty!"
       }
+    }
+  },
+  "projects": {
+    "contextMismatch": {
+      "title": "Vaihda projektia?",
+      "content": "Tämä sisältö kuuluu projektiin %{targetProject}. Nykyinen valittu projektisi on %{currentProject}. Haluatko vaihtaa aktiivisen projektisi nähdäksesi tämän sisällön?",
+      "noAccess": "Tämä sisältö kuuluu projektiin %{targetProject}, johon sinulla ei ole käyttöoikeutta.",
+      "switch": "Vaihda projektia",
+      "back": "Takaisin etusivulle",
+      "unknownProject": "Tuntematon projekti"
+    }
+  },
+  "api": {
+    "error": {
+      "permissionDenied": "Sinulla ei ole oikeuksia näiden tietojen katseluun tai muokkaamiseen."
     }
   }
 }

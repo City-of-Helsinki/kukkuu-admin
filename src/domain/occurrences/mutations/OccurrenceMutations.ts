@@ -10,8 +10,12 @@ export const addOccurrenceMutation = gql`
           id
           capacityPerOccurrence
           duration
+          ticketSystem {
+            type
+          }
         }
         enrolmentCount
+        seatCount
         venue {
           id
           translations {
@@ -21,6 +25,16 @@ export const addOccurrenceMutation = gql`
         }
         capacity
         capacityOverride
+        accessibilities {
+          id
+          slug
+          name
+        }
+        languages {
+          id
+          alpha3Code
+          name
+        }
         ticketSystem {
           type
           ... on TicketmasterOccurrenceTicketSystem {
@@ -48,8 +62,21 @@ export const updateOccurrenceMutation = gql`
           id
           capacityPerOccurrence
           duration
+          ticketSystem {
+            type
+          }
         }
         enrolmentCount
+        attendedEnrolmentCount
+        handledEnrolmentCount
+        attendedCountOverride
+        attendedChildrenCountOverride
+        attendedAdultsCountOverride
+        attendedSeats
+        calculatedAttendedSeats
+        pendingArrivalSeats
+        remainingEmptySeats
+        seatCount
         venue {
           id
           translations {
@@ -59,11 +86,27 @@ export const updateOccurrenceMutation = gql`
         }
         capacity
         capacityOverride
+        accessibilities {
+          id
+          slug
+          name
+        }
+        languages {
+          id
+          alpha3Code
+          name
+        }
         enrolments {
           edges {
             node {
               id
               attended
+              arrivedChildrenCount
+              arrivedGuardiansCount
+              bookedChildrenCount
+              bookedGuardiansCount
+              arrivedSeats
+              totalSeats
               child {
                 name
                 birthyear
@@ -115,6 +158,11 @@ export const setEnrolmentAttendanceMutation = gql`
       enrolment {
         id
         attended
+        arrivedChildrenCount
+        arrivedGuardiansCount
+        bookedChildrenCount
+        bookedGuardiansCount
+        arrivedSeats
       }
     }
   }

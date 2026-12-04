@@ -1,33 +1,26 @@
+import { useMemo } from 'react';
 import { type SimpleFormProps, TextInput, SimpleForm } from 'react-admin';
 import { yupResolver } from '@hookform/resolvers/yup';
-import type { FieldValues, Resolver } from 'react-hook-form';
 
-import {
-  validateName,
-  eventGroupsSchema,
-  validateShortDescription,
-} from '../validations';
+import { getEventGroupsSchema } from '../validations';
 import useTranslatableContext from '../../../common/hooks/useTranslatableContext';
 import TranslatableProvider from '../../../common/providers/TranslatableProvider';
+import { CopyTargetFields } from '../../events/copy/CopyTargetFields';
 import { Language } from '../../api/generatedTypes/graphql';
 
-type EventGroupFormProps = Omit<SimpleFormProps, 'children'>;
-
-type FormValues = {
-  translations: {
-    EN: { name?: string; shortDescription?: string; description?: string };
-    FI: { name?: string; shortDescription?: string; description?: string };
-    SV: { name?: string; shortDescription?: string; description?: string };
-  };
+type EventGroupFormProps = Omit<SimpleFormProps, 'children'> & {
+  isCopy?: boolean;
 };
 
 const EventGroupForm = (props: EventGroupFormProps) => {
-  const resolver: Resolver<FormValues> = yupResolver(eventGroupsSchema);
+  const { isCopy, ...simpleFormProps } = props;
+  const resolver = useMemo(
+    () => yupResolver(getEventGroupsSchema({ isCopy })),
+    [isCopy]
+  );
   return (
-    <SimpleForm
-      resolver={resolver as unknown as Resolver<FieldValues>}
-      {...props}
-    >
+    <SimpleForm resolver={resolver} {...simpleFormProps}>
+      {isCopy && <CopyTargetFields resource="event-groups" />}
       <TranslatableProvider>
         <EventGroupFormFields />
       </TranslatableProvider>
@@ -48,14 +41,13 @@ const EventGroupFormFields = () => {
         variant="outlined"
         source={translatableField('name')}
         label="eventGroups.fields.name.label"
-        validate={selectedLanguage === Language.Fi ? validateName : undefined}
+        isRequired={selectedLanguage === Language.Fi}
         fullWidth
       />
       <TextInput
         variant="outlined"
         source={translatableField('shortDescription')}
         label="eventGroups.fields.shortDescription.label"
-        validate={validateShortDescription}
         helperText="eventGroups.fields.shortDescription.helperText"
         multiline
         fullWidth

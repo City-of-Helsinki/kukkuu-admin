@@ -15,7 +15,32 @@
       "backToLoginPage": "Back to login page",
       "contactEmail": "kulttuurin.kummilapset@hel.fi",
       "content": "Your account is not authorized to use Culture Kids Admin UI. If you need access, please contact",
+      "noOrganisationContent": "Ditt konto är inte kopplat till någon organisation. Som evenemangsarrangör måste du representera minst en organisation för att använda Kulttuurin kummilapset-administrationen. Om du behöver åtkomst, kontakta",
+      "noOrganisationTitle": "Ingen organisation",
       "title": "Not authorized."
+    }
+  },
+  "arrivalMetrics": {
+    "peopleArrived": {
+      "label": "Anlända personer",
+      "tooltip": "Totalt antal fysiska platser som upptas av anlända barn och vuxna (eller manuell åsidosättning om angiven)."
+    },
+    "seatsReserved": {
+      "label": "Reserverade platser",
+      "tooltip": "Totalt antal bokade fysiska platser jämfört med lokalens kapacitet."
+    },
+    "spaceLeft": {
+      "label": "Ledigt utrymme kvar",
+      "tooltip": "Förekomstens fysiska kapacitet minus personer som anlänt hittills."
+    },
+    "expectedRemaining": {
+      "label": "Väntas fortfarande",
+      "tooltip": "Bokade platser för biljetter som ännu inte markerats som anlända eller frånvarande."
+    },
+    "ticketsHandled": {
+      "label": "Hanterade biljetter",
+      "tooltip": "Antal biljetter markerade som anlända eller frånvarande av alla anmälda biljetter.",
+      "value": "%{handled} / %{total} (%{remaining} väntar, %{arrivedTickets} anlända)"
     }
   },
   "children": {
@@ -59,12 +84,30 @@
     "fields": {
       "attended": {
         "label": ""
+      },
+      "arrivedChildrenCount": {
+        "label": "Anlända barn",
+        "tooltip": "Antal barn som faktiskt anlände för denna anmälan (0 till bokat antal barn)."
+      },
+      "arrivedGuardiansCount": {
+        "label": "Anlända vuxna",
+        "tooltip": "Antal vuxna som faktiskt anlände för denna anmälan (0 till bokat antal vuxna)."
+      },
+      "totalSeats": {
+        "label": "Platser"
       }
     }
   },
   "events": {
+    "copy": {
+      "title": "Kopieringens mål",
+      "description": "Välj målet dit du vill kopiera.",
+      "eventGroupHelperText": "Målevenemangsgrupp i det valda projektet.",
+      "projectHelperText": "Välj det nuvarande projektet för att kopiera evenemanget inom samma projekt, eller välj ett annat projekt för att kopiera till ett annat år."
+    },
     "actions": {
-      "create": "New Event"
+      "create": "New Event",
+      "copy": "Kopiera som ny"
     },
     "create": {
       "aside": {
@@ -72,12 +115,16 @@
       },
       "title": "Create event"
     },
+    "organisation": {
+      "label": "Organisation"
+    },
     "edit": {
       "title": "Edit event"
     },
+    "occurrenceNotice": "Ange språk och tillgänglighet i evenemangets förekomster efter att du har sparat evenemanget.",
     "fields": {
       "capacityPerOccurrence": {
-        "helperText": "",
+        "helperText": "Evenemangets totala fysiska platsantal. Varje anmälan reserverar minst 2 platser (1 barn + 1 vårdnadshavare). Du kan även ändra kapaciteten per förekomst.",
         "label": "Capacity per occurrence"
       },
       "description": {
@@ -121,13 +168,13 @@
       "occurrences": {
         "label": "Occurrences"
       },
+      "organisation": {
+        "label": "Organisation"
+      },
       "participantsPerInvite": {
         "choices": {
           "CHILD_AND_GUARDIAN": {
             "label": "1 child + 1 adult"
-          },
-          "CHILD_AND_1_OR_2_GUARDIANS": {
-            "label": "1 child + 1–2 adults"
           },
           "FAMILY": {
             "label": "Family"
@@ -145,9 +192,18 @@
           "NOT_PUBLISHED": "Not published"
         }
       },
+      "registrationOpensAt": {
+        "label": "Anmälan öppnas",
+        "notSet": "Inte angiven"
+      },
       "shortDescription": {
         "helperText": "",
         "label": "Short Description"
+      },
+      "themePaths": {
+        "label": "Temavägar",
+        "notSet": "Inga temavägar",
+        "optionalHelperText": "Det här evenemanget har inga temavägar ännu. Att välja en temaväg är valfritt vid redigering."
       },
       "totalCapacity": {
         "label": "Total capacity",
@@ -181,17 +237,16 @@
       },
       "ticketSystemEndTime": {
         "label": "End time",
-        "helperText": "After this time, the event will be removed from event invites and upcoming events."
+        "helperText": "After this time, the event will be removed from event invites and upcoming events.",
+        "pastErrorMessage": "Sluttiden får inte vara i det förflutna"
       },
       "ticketSystemUrl": {
         "label": "The event's URL address in the external ticket system"
-      },
-      "validationErrors": {
-        "url": "Invalid URL address"
       }
     },
     "list": {
-      "title": "Events"
+      "title": "Events",
+      "description": "Du ser endast de evenemang som hör till de organisationer du representerar."
     },
     "show": {
       "publish": {
@@ -200,6 +255,7 @@
         },
         "confirm": {
           "content": "Are you sure that you want to publish this event?",
+          "registrationOpensAtHelperText": "Evenemanget blir synligt när det publiceras, men anmälan till det öppnas först vid denna tidpunkt.",
           "title": "Publish event \"%{eventName}\""
         },
         "onFailure": {
@@ -212,6 +268,9 @@
       "tab": {
         "label": "Event detail"
       }
+    },
+    "validationErrors": {
+      "url": "Ogiltig URL-adress. Adressen måste börja med https://"
     }
   },
   "guardian": {
@@ -231,7 +290,8 @@
         "eventsNotReadyError": "All events are not ready for event group publishing.",
         "confirm": {
           "title": "Publish event group \"%{eventGroupName}\"",
-          "content": "Are you sure that you want to publish this event group?"
+          "content": "Are you sure that you want to publish this event group?",
+          "registrationOpensAtHelperText": "Gäller endast gruppens evenemang som ännu inte har publicerats. Redan publicerade evenemang behåller sin tidpunkt för anmälans öppnande."
         }
       },
       "addEvent": {
@@ -297,6 +357,9 @@
       }
     },
     "fields": {
+      "organisation": {
+        "label": "Organisation"
+      },
       "project": {
         "year": {
           "label": "Year group"
@@ -388,6 +451,9 @@
     "create": {
       "title": "Add occurrence"
     },
+    "organisation": {
+      "label": "Organisation"
+    },
     "edit": {
       "delete": {
         "confirm": {
@@ -398,16 +464,46 @@
     },
     "fields": {
       "capacity": {
-        "label": "Capacity"
+        "label": "Capacity",
+        "tooltip": "Förekomstens totala fysiska platsantal."
       },
       "capacityOverride": {
         "label": "Occurrence capacity",
-        "helperText": ""
+        "helperText": "Förekomstens totala fysiska platsantal. Åsidosätter evenemangets platsantal (%{capacityPerOccurrence}). Varje anmälan reserverar minst 2 platser (1 barn + 1 vårdnadshavare). Detta påverkar inte andra förekomster."
+      },
+      "attendedCountOverride": {
+        "label": "Åsidosatt ankomstantal (platser)",
+        "childrenLabel": "Åsidosatt antal anlända barn",
+        "adultsLabel": "Åsidosatt antal anlända vuxna",
+        "helperText": "Valfritt manuellt antal för rapporter och adminvyn, t.ex. om biljettscanning inte kunde användas. Rensa båda fälten för att återställa det beräknade antalet.",
+        "formWarning": "Obs: Om du använder dessa fält måste både barn och vuxna fyllas i. När åsidosättningen är aktiv räknas deltagarna i förekomstens anmälningstabell INTE med i totaler eller rapporter.",
+        "bothRequired": "Både fältet för barn och fältet för vuxna måste fyllas i, eller båda lämnas tomma.",
+        "badge": "Åsidosatt (beräknat: %{calculated})",
+        "shortBadge": "Åsidosatt",
+        "tooltip": "Manuellt åsidosatt (beräknat från anmälningar: %{calculated})",
+        "tooltipWithBreakdown": "Manuellt åsidosatt: %{children} barn, %{adults} vuxna (beräknat från anmälningar: %{calculated}). Deltagare i anmälningstabellen räknas inte.",
+        "alert": "Ankomstantalet är manuellt åsidosatt till %{override} (beräknat från anmälningar: %{calculated}). Deltagare i anmälningstabellen nedan räknas inte med i totaler eller rapporter.",
+        "alertWithBreakdown": "Ankomstantalet är manuellt åsidosatt till %{override} (%{children} barn, %{adults} vuxna; beräknat från anmälningar: %{calculated}). Deltagare i anmälningstabellen nedan räknas inte med i totaler eller rapporter."
+      },
+      "arrivalSummary": {
+        "label": "Ankomst- och platsöversikt"
+      },
+      "accessibilities": {
+        "label": "Tillgänglighet",
+        "notSet": "Ingen tillgänglighetsinformation"
+      },
+      "languages": {
+        "label": "Språk"
+      },
+      "seatCount": {
+        "label": "Reserverade platser"
       },
       "children": {
-        "label": "Enrolled children"
+        "label": "Antal anmälningar"
       },
       "enrolments": {
+        "overrideActiveWarning": "Åsidosättning av ankomstantal är aktiv för förekomsten (totalt %{override}). Deltagarna i denna anmälningstabell räknas INTE med i förekomstens totaler eller rapporter.",
+        "arrivedCountsInfo": "Anlända barn och vuxna visar hur många personer som faktiskt deltog för varje anmälan. Att välja närvaro fyller i bokade antal som standard, och du kan justera enskilda antal om färre personer anlände. Om förekomsten har ett åsidosatt ankomstantal använder totaler och rapporter det värdet i stället.",
         "fields": {
           "attended": {
             "choices": {
@@ -419,7 +515,7 @@
         }
       },
       "enrolmentsCount": {
-        "label": "Number of enrolments"
+        "label": "Antal anmälningar"
       },
       "attendedEnrolmentsCount": {
         "label": "Attendee count"
@@ -439,12 +535,14 @@
             "errorMessage": "Date invalid, use format dd.mm.yyyy",
             "format": "dd.mm.yyyy",
             "helperText": "",
-            "label": "Date"
+            "label": "Date",
+            "pastErrorMessage": "Datumet får inte vara i det förflutna"
           },
           "time": {
             "errorMessage": "Time invalid, use format hh:mm",
             "format": "hh:mm",
-            "label": "Time"
+            "label": "Time",
+            "pastErrorMessage": "Klockslaget får inte vara i det förflutna"
           }
         },
         "helperText": "",
@@ -471,6 +569,9 @@
         "content": ""
       },
       "title": "Create venue"
+    },
+    "organisation": {
+      "label": "Organisation"
     },
     "edit": {
       "title": "Edit venue"
@@ -519,19 +620,47 @@
     }
   },
   "generic": {
-    "all": "All"
+    "all": "All",
+    "publishDialog": {
+      "date": {
+        "label": "Datum då anmälan öppnas"
+      },
+      "time": {
+        "label": "Tidpunkt då anmälan öppnas",
+        "format": "tt:mm",
+        "errorMessage": "Ogiltig tid, använd formatet tt:mm"
+      },
+      "pastErrorMessage": "Tidpunkten då anmälan öppnas får inte vara i det förflutna"
+    }
   },
   "ticketValidation": {
     "valid": "Ticket is valid",
     "invalid": "Ticket is not valid",
     "error": "Ticket validation failed",
+    "savedStatus": "Sparad ankomst: %{children} barn, %{adults} vuxna",
+    "arrivedChildren": {
+      "label": "Anlända barn",
+      "helperText": "Bokat: %{booked}",
+      "decrement": "Minska anlända barn",
+      "increment": "Öka anlända barn"
+    },
+    "arrivedAdults": {
+      "label": "Anlända vuxna",
+      "helperText": "Bokat: %{booked}",
+      "decrement": "Minska anlända vuxna",
+      "increment": "Öka anlända vuxna"
+    },
     "updateTicketAttended": {
       "onSuccess": {
         "attendedMessage": "Ticket owner is now marked as attended",
+        "attendedWithCountsMessage": "Ankomst sparad: %{children} barn, %{adults} vuxna",
         "unattendedMessage": "Ticket owner is now marked as unattended"
       },
       "onError": {
         "message": "Ticket processing ended with an error, and the arrival status could not be updated"
+      },
+      "saveButton": {
+        "label": "Spara ankomststatus"
       },
       "switchButton": {
         "label": "Ticket owner has arrived"
@@ -574,6 +703,21 @@
         "error": "Critical error in passwords importing",
         "success": "Ticket system passwords imported!"
       }
+    }
+  },
+  "projects": {
+    "contextMismatch": {
+      "title": "Byt projekt?",
+      "content": "Detta innehåll tillhör projektet %{targetProject}. Ditt nuvarande valda projekt är %{currentProject}. Vill du byta ditt aktiva projekt för att se detta innehåll?",
+      "noAccess": "Detta innehåll tillhör projektet %{targetProject}, som du inte har åtkomst till.",
+      "switch": "Byt projekt",
+      "back": "Tillbaka till startsidan",
+      "unknownProject": "Okänt projekt"
+    }
+  },
+  "api": {
+    "error": {
+      "permissionDenied": "Du har inte behörighet att visa eller ändra denna information."
     }
   }
 }

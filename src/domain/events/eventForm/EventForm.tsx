@@ -3,37 +3,60 @@ import {
   SimpleForm,
   SelectInput,
   NumberInput,
-  required,
   FormDataConsumer,
   DateTimeInput,
+  useTranslate,
 } from 'react-admin';
+import { Alert } from '@mui/material';
+import { useWatch } from 'react-hook-form';
 
 import ImageUploadField from '../../../common/components/imageField/ImageUploadField';
-import {
-  validateCapacityPerOccurrence,
-  validateDuration,
-  validateEvent,
-  validateParticipantsPerInvite,
-  validateShortDescription,
-  validateUrl,
-} from '../validations';
+import { validateEvent } from '../validations';
 import { participantsPerInviteChoices, ticketSystemChoices } from '../choices';
 import { type RecordWithTicketSystem, hasInternalTicketSystem } from '../utils';
 import TicketSystemInput from '../ticketSystemInput/TicketSystemInput';
+import OrganisationInput from './OrganisationInput';
+import ThemePathInput from './ThemePathInput';
+import useIsThemePathOptional from './useIsThemePathOptional';
 import EventEditToolbar from '../edit/EventEditToolbar';
 import TranslatableContext from '../../../common/contexts/TranslatableContext';
 import TranslatableProvider from '../../../common/providers/TranslatableProvider';
+import { CopyTargetFields } from '../copy/CopyTargetFields';
 import { Language, TicketSystem } from '../../api/generatedTypes/graphql';
 
-const EventForm = ({ view }: { view: 'create' | 'edit' }) => {
+const OccurrenceNotice = ({ isEditing }: { isEditing: boolean }) => {
+  const translate = useTranslate();
+  const formValues = useWatch<RecordWithTicketSystem>();
+  const isShown = !isEditing || !hasInternalTicketSystem(formValues);
+  return (
+    isShown && (
+      <Alert severity="info" sx={{ mb: 2 }}>
+        {translate('events.occurrenceNotice')}
+      </Alert>
+    )
+  );
+};
+
+const EventForm = ({
+  view,
+  isCopy = false,
+}: {
+  view: 'create' | 'edit';
+  isCopy?: boolean;
+}) => {
   const isEditing = view === 'edit';
+  const isThemePathOptional = useIsThemePathOptional(isEditing);
   return (
     <SimpleForm
       // TODO: refactor form validate with YUP
       // https://marmelab.com/react-admin/Upgrade.html#input-level-validation-now-triggers-on-submit
-      validate={validateEvent}
+      validate={(values) =>
+        validateEvent(values, { isThemePathOptional, isEditing, isCopy })
+      }
       toolbar={isEditing ? <EventEditToolbar /> : undefined}
     >
+      <OccurrenceNotice isEditing={isEditing} />
+      {isCopy && <CopyTargetFields resource="events" />}
       <TranslatableProvider>
         <TranslatableContext.Consumer>
           {({
@@ -44,7 +67,7 @@ const EventForm = ({ view }: { view: 'create' | 'edit' }) => {
             <>
               {languageTabsComponent}
               <ImageUploadField
-                edit={isEditing}
+                edit={isEditing || isCopy}
                 source="image"
                 image="image"
                 helperText="events.fields.image.helperText"
@@ -56,13 +79,13 @@ const EventForm = ({ view }: { view: 'create' | 'edit' }) => {
                 helperText="events.fields.imageAltText.helperText"
                 fullWidth
               />
+              <OrganisationInput />
+              <ThemePathInput isEditing={isEditing} />
               <TextInput
                 variant="outlined"
                 source={translatableField('name')}
                 label="events.fields.name.label"
-                validate={
-                  selectedLanguage === Language.Fi ? required() : undefined
-                }
+                isRequired={selectedLanguage === Language.Fi}
                 helperText={
                   isEditing ? 'events.fields.name.helperText' : undefined
                 }
@@ -73,7 +96,6 @@ const EventForm = ({ view }: { view: 'create' | 'edit' }) => {
                 source={translatableField('shortDescription')}
                 label="events.fields.shortDescription.label"
                 helperText="events.fields.shortDescription.helperText"
-                validate={validateShortDescription}
                 multiline
                 fullWidth
               />
@@ -91,7 +113,7 @@ const EventForm = ({ view }: { view: 'create' | 'edit' }) => {
                 label="events.fields.participantsPerInvite.label"
                 helperText="events.fields.participantsPerInvite.helperText"
                 choices={participantsPerInviteChoices}
-                validate={validateParticipantsPerInvite}
+                isRequired
                 fullWidth
               />
               <TicketSystemInput
@@ -113,7 +135,6 @@ const EventForm = ({ view }: { view: 'create' | 'edit' }) => {
                           key="duration"
                           label="events.fields.duration.label"
                           helperText="events.fields.duration.helperText"
-                          validate={validateDuration}
                           style={{ width: '100%' }}
                         />,
                         <NumberInput
@@ -122,7 +143,7 @@ const EventForm = ({ view }: { view: 'create' | 'edit' }) => {
                           key="capacityPerOccurrence"
                           label="events.fields.capacityPerOccurrence.label"
                           helperText="events.fields.capacityPerOccurrence.helperText"
-                          validate={validateCapacityPerOccurrence}
+                          isRequired
                           style={{ width: '100%' }}
                           // aria-describedby should be set automatically but it is not.
                           // Seems like a bug related to FormDataConsumer.
@@ -136,7 +157,6 @@ const EventForm = ({ view }: { view: 'create' | 'edit' }) => {
                           source="ticketSystem.url"
                           key="ticketSystemUrl"
                           label="events.fields.ticketSystemUrl.label"
-                          validate={validateUrl}
                           style={{ width: '100%' }}
                         />,
                         <DateTimeInput

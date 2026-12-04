@@ -2,7 +2,7 @@ import { gql } from '@apollo/client';
 
 export const eventsQuery = gql`
   query Events($projectId: ID) {
-    events(projectId: $projectId) {
+    events(projectId: $projectId, adminOnly: true) {
       edges {
         node {
           id
@@ -25,6 +25,10 @@ export const eventsQuery = gql`
                 id
               }
             }
+          }
+          organisation {
+            id
+            name
           }
           ticketSystem {
             type
@@ -64,6 +68,7 @@ export const eventQuery = gql`
       }
       capacityPerOccurrence
       publishedAt
+      registrationOpensAt
       readyForEventGroupPublishing
       eventGroup {
         id
@@ -81,6 +86,15 @@ export const eventQuery = gql`
         myPermissions {
           publish
         }
+      }
+      organisation {
+        id
+        name
+      }
+      themePaths {
+        id
+        slug
+        name
       }
       ticketSystem {
         type

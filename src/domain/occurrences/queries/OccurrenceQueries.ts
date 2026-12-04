@@ -10,8 +10,12 @@ export const occurrencesQuery = gql`
           event {
             duration
             capacityPerOccurrence
+            ticketSystem {
+              type
+            }
           }
           enrolmentCount
+          seatCount
           capacity
           capacityOverride
           venue {
@@ -21,7 +25,23 @@ export const occurrencesQuery = gql`
               name
             }
           }
+          accessibilities {
+            id
+            name
+          }
+          languages {
+            id
+            name
+          }
           attendedEnrolmentCount
+          handledEnrolmentCount
+          attendedCountOverride
+          attendedChildrenCountOverride
+          attendedAdultsCountOverride
+          attendedSeats
+          calculatedAttendedSeats
+          pendingArrivalSeats
+          remainingEmptySeats
           freeSpotNotificationSubscriptionCount
         }
       }
@@ -36,16 +56,32 @@ export const occurrenceQuery = gql`
       time
       event {
         id
+        project {
+          id
+        }
         name
         capacityPerOccurrence
         duration
         publishedAt
+        ticketSystem {
+          type
+        }
         eventGroup {
           id
           name
         }
       }
       enrolmentCount
+      attendedEnrolmentCount
+      handledEnrolmentCount
+      attendedCountOverride
+      attendedChildrenCountOverride
+      attendedAdultsCountOverride
+      attendedSeats
+      calculatedAttendedSeats
+      pendingArrivalSeats
+      remainingEmptySeats
+      seatCount
       capacity
       capacityOverride
       venue {
@@ -55,11 +91,27 @@ export const occurrenceQuery = gql`
           name
         }
       }
+      accessibilities {
+        id
+        slug
+        name
+      }
+      languages {
+        id
+        alpha3Code
+        name
+      }
       enrolments {
         edges {
           node {
             id
             attended
+            arrivedChildrenCount
+            arrivedGuardiansCount
+            bookedChildrenCount
+            bookedGuardiansCount
+            arrivedSeats
+            totalSeats
             child {
               id
               name

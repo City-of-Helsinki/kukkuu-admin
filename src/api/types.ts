@@ -13,7 +13,11 @@ export type Resource =
   | 'messages'
   | 'event-groups'
   | 'events-and-event-groups'
-  | 'sms';
+  | 'sms'
+  | 'organisations'
+  | 'theme-paths'
+  | 'accessibilities'
+  | 'languages';
 
 export type Method =
   | 'LIST'

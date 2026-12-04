@@ -13,7 +13,13 @@ import { Grid } from '@mui/material';
 
 import DateTimeTextInput from '../../common/components/dateTimeTextField/DateTimeTextField';
 import KukkuuEdit from '../application/layout/kukkuuEditPage/KukkuuEdit';
-import { OccurrenceCapacityOverrideInput } from './inputs';
+import {
+  OccurrenceAttendedCountOverrideInput,
+  OccurrenceCapacityOverrideInput,
+} from './inputs';
+import AccessibilityInput from './AccessibilityInput';
+import OccurrenceLanguageInput from './OccurrenceLanguageInput';
+import { hasInternalTicketSystem } from '../events/utils';
 import type { OccurrenceNode } from '../api/generatedTypes/graphql';
 
 const OccurrenceEditToolbar = ({
@@ -22,18 +28,18 @@ const OccurrenceEditToolbar = ({
 }: ToolbarProps & { redirect: string | (() => string) }) => {
   const record = useRecordContext<OccurrenceNode>();
   const isPublished = Boolean(record?.event?.publishedAt);
+  const isDeletable = hasInternalTicketSystem(record?.event);
   return (
     <Toolbar style={{ justifyContent: 'space-between' }} {...toolbarProps}>
       <SaveButton />
-      {isPublished ? (
+      {isDeletable && isPublished && (
         <DeleteWithConfirmButton
           confirmTitle="occurrences.edit.delete.confirm.title"
           confirmContent="occurrences.edit.delete.confirm.content"
           redirect={redirectPath}
         />
-      ) : (
-        <DeleteButton redirect={redirectPath} />
       )}
+      {isDeletable && !isPublished && <DeleteButton redirect={redirectPath} />}
     </Toolbar>
   );
 };
@@ -57,6 +63,7 @@ const OccurrenceEditReferenceInput = (props: any) => {
 
 const OccurrenceEditForm = () => {
   const record = useRecordContext<OccurrenceNode>();
+  const isInternal = hasInternalTicketSystem(record?.event);
   const redirect = record?.event?.id
     ? () => `/events/${record.event.id}/show/1`
     : 'show';
@@ -68,22 +75,29 @@ const OccurrenceEditForm = () => {
         required
         source="time"
       />
-      <OccurrenceEditReferenceInput
-        variant="outlined"
-        label="occurrences.fields.venue.label"
-        source="venue.id"
-        reference="venues"
-        isRequired
-        fullWidth
-      >
-        <SelectInput
-          required
-          variant="outlined"
-          optionText="translations.FI.name"
-          helperText="occurrences.fields.venue.helperText"
-        />
-      </OccurrenceEditReferenceInput>
-      <OccurrenceCapacityOverrideInput />
+      {isInternal && (
+        <>
+          <OccurrenceEditReferenceInput
+            variant="outlined"
+            label="occurrences.fields.venue.label"
+            source="venue.id"
+            reference="venues"
+            isRequired
+            fullWidth
+          >
+            <SelectInput
+              required
+              variant="outlined"
+              optionText="translations.FI.name"
+              helperText="occurrences.fields.venue.helperText"
+            />
+          </OccurrenceEditReferenceInput>
+          <OccurrenceCapacityOverrideInput />
+          <OccurrenceAttendedCountOverrideInput />
+        </>
+      )}
+      <OccurrenceLanguageInput />
+      <AccessibilityInput />
     </SimpleForm>
   );
 };
@@ -101,4 +115,5 @@ const OccurrenceEdit = () => {
   );
 };
 
+export { OccurrenceEditForm };
 export default OccurrenceEdit;

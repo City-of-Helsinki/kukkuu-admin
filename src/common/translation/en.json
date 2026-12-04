@@ -15,7 +15,32 @@
       "backToLoginPage": "Back to login page",
       "contactEmail": "kulttuurin.kummilapset@hel.fi",
       "content": "Your account is not authorized to use Culture Kids Admin UI. If you need access, please contact",
+      "noOrganisationContent": "Your account is not assigned to any organisation. As an event organiser, you must represent at least one organisation to use Culture Kids Admin UI. If you need access, please contact",
+      "noOrganisationTitle": "No organisation",
       "title": "Not authorized."
+    }
+  },
+  "arrivalMetrics": {
+    "peopleArrived": {
+      "label": "People arrived",
+      "tooltip": "Total physical seats occupied by arrived children and adults (or the manual override if set)."
+    },
+    "seatsReserved": {
+      "label": "Reserved seats",
+      "tooltip": "Total physical seats booked across all enrolments compared to room capacity."
+    },
+    "spaceLeft": {
+      "label": "Space left in room",
+      "tooltip": "Physical room capacity minus people who have arrived so far."
+    },
+    "expectedRemaining": {
+      "label": "Still expected",
+      "tooltip": "Booked seats belonging to tickets that have not yet been marked as arrived or absent."
+    },
+    "ticketsHandled": {
+      "label": "Tickets handled",
+      "tooltip": "Number of tickets marked as arrived or absent out of all enrolled tickets.",
+      "value": "%{handled} / %{total} (%{remaining} waiting, %{arrivedTickets} arrived)"
     }
   },
   "children": {
@@ -59,12 +84,30 @@
     "fields": {
       "attended": {
         "label": ""
+      },
+      "arrivedChildrenCount": {
+        "label": "Arrived children",
+        "tooltip": "Number of children who actually arrived for this enrolment (from 0 up to booked children)."
+      },
+      "arrivedGuardiansCount": {
+        "label": "Arrived adults",
+        "tooltip": "Number of adults who actually arrived for this enrolment (from 0 up to booked adults)."
+      },
+      "totalSeats": {
+        "label": "Seats"
       }
     }
   },
   "events": {
+    "copy": {
+      "title": "Copy target",
+      "description": "Select the target where you want to copy.",
+      "eventGroupHelperText": "Target event group in the selected project.",
+      "projectHelperText": "Select the current project to copy the event inside the same project, or select another project to copy it to another year."
+    },
     "actions": {
-      "create": "New Event"
+      "create": "New Event",
+      "copy": "Copy as new"
     },
     "create": {
       "aside": {
@@ -72,12 +115,16 @@
       },
       "title": "Create event"
     },
+    "organisation": {
+      "label": "Organisation"
+    },
     "edit": {
       "title": "Edit event"
     },
+    "occurrenceNotice": "Please set languages and accessibilities from the event's occurrences after saving the event.",
     "fields": {
       "capacityPerOccurrence": {
-        "helperText": "",
+        "helperText": "Total physical seat capacity of the event. Each enrolment reserves at least 2 seats (1 child + 1 guardian). You can also change capacity per occurrence.",
         "label": "Capacity per occurrence"
       },
       "description": {
@@ -121,13 +168,13 @@
       "occurrences": {
         "label": "Occurrences"
       },
+      "organisation": {
+        "label": "Organisation"
+      },
       "participantsPerInvite": {
         "choices": {
           "CHILD_AND_GUARDIAN": {
             "label": "1 child + 1 adult"
-          },
-          "CHILD_AND_1_OR_2_GUARDIANS": {
-            "label": "1 child + 1–2 adults"
           },
           "FAMILY": {
             "label": "Family"
@@ -145,9 +192,18 @@
           "NOT_PUBLISHED": "Not published"
         }
       },
+      "registrationOpensAt": {
+        "label": "Registration opens at",
+        "notSet": "Not set"
+      },
       "shortDescription": {
         "helperText": "",
         "label": "Short Description"
+      },
+      "themePaths": {
+        "label": "Theme paths",
+        "notSet": "No theme paths",
+        "optionalHelperText": "This event has no theme paths yet. Selecting one is optional when editing."
       },
       "totalCapacity": {
         "label": "Total capacity",
@@ -181,17 +237,16 @@
       },
       "ticketSystemEndTime": {
         "label": "End time",
-        "helperText": "After this time, the event will be removed from event invites and upcoming events."
+        "helperText": "After this time, the event will be removed from event invites and upcoming events.",
+        "pastErrorMessage": "End time must not be in the past"
       },
       "ticketSystemUrl": {
         "label": "The event's URL address in the external ticket system"
-      },
-      "validationErrors": {
-        "url": "Invalid URL address"
       }
     },
     "list": {
-      "title": "Events"
+      "title": "Events",
+      "description": "You can only see the events belonging to the organisations you represent."
     },
     "show": {
       "publish": {
@@ -200,6 +255,7 @@
         },
         "confirm": {
           "content": "Are you sure that you want to publish this event?",
+          "registrationOpensAtHelperText": "The event becomes visible when it is published, but registration to it opens only at this time.",
           "title": "Publish event \"%{eventName}\""
         },
         "onFailure": {
@@ -212,6 +268,9 @@
       "tab": {
         "label": "Event detail"
       }
+    },
+    "validationErrors": {
+      "url": "Invalid URL address. The URL must start with https://"
     }
   },
   "guardian": {
@@ -231,7 +290,8 @@
         "eventsNotReadyError": "All events are not ready for event group publishing.",
         "confirm": {
           "title": "Publish event group \"%{eventGroupName}\"",
-          "content": "Are you sure that you want to publish this event group?"
+          "content": "Are you sure that you want to publish this event group?",
+          "registrationOpensAtHelperText": "Applies only to the events of the group that are not published yet. Already published events keep their registration opening time."
         }
       },
       "addEvent": {
@@ -297,6 +357,9 @@
       }
     },
     "fields": {
+      "organisation": {
+        "label": "Organisation"
+      },
       "project": {
         "year": {
           "label": "Year group"
@@ -388,6 +451,9 @@
     "create": {
       "title": "Add occurrence"
     },
+    "organisation": {
+      "label": "Organisation"
+    },
     "edit": {
       "delete": {
         "confirm": {
@@ -398,16 +464,46 @@
     },
     "fields": {
       "capacity": {
-        "label": "Capacity"
+        "label": "Capacity",
+        "tooltip": "Total physical seat capacity of this occurrence."
       },
       "capacityOverride": {
         "label": "Occurrence capacity",
-        "helperText": ""
+        "helperText": "Total physical seat capacity of the occurrence. Overrides the event's capacity (%{capacityPerOccurrence}). Each enrolment reserves at least 2 seats (1 child + 1 guardian). This does not affect other occurrences."
+      },
+      "attendedCountOverride": {
+        "label": "Arrival count override (seats)",
+        "childrenLabel": "Arrived children override",
+        "adultsLabel": "Arrived adults override",
+        "helperText": "Optional manual count for reports and Admin UI, e.g. if ticket scanning could not be used. Clear both fields to restore the calculated count.",
+        "formWarning": "Note: If you set these override fields, both children and adults must be filled. When active, the per-enrolment attendees in the occurrence's enrolments table are NOT counted in totals or reports.",
+        "bothRequired": "Both children and adults override fields must be filled, or both left empty.",
+        "badge": "Overridden (calculated: %{calculated})",
+        "shortBadge": "Overridden",
+        "tooltip": "Manually overridden (calculated from enrolments: %{calculated})",
+        "tooltipWithBreakdown": "Manually overridden: %{children} children, %{adults} adults (calculated from enrolments: %{calculated}). Enrolments table attendees are not counted.",
+        "alert": "Arrival count is manually overridden to %{override} (calculated from enrolments: %{calculated}). Per-enrolment attendees in the table below are not counted in totals or reports.",
+        "alertWithBreakdown": "Arrival count is manually overridden to %{override} (%{children} children, %{adults} adults; calculated from enrolments: %{calculated}). Per-enrolment attendees in the table below are not counted in totals or reports."
+      },
+      "arrivalSummary": {
+        "label": "Arrival & capacity summary"
+      },
+      "accessibilities": {
+        "label": "Accessibility",
+        "notSet": "No accessibility information"
+      },
+      "languages": {
+        "label": "Languages"
+      },
+      "seatCount": {
+        "label": "Reserved seats"
       },
       "children": {
-        "label": "Enrolled children"
+        "label": "Number of enrolments"
       },
       "enrolments": {
+        "overrideActiveWarning": "Occurrence-level arrival override is active (%{override} total). The attendees in this enrolments table are NOT counted in occurrence totals or reports.",
+        "arrivedCountsInfo": "Arrived children and adults track how many people actually attended each booking. Selecting 'Arrived' fills in the booked counts by default, and you can adjust individual counts if fewer people arrived. If an occurrence-level arrival override is set, totals and reports use the override instead of these per-enrolment counts.",
         "fields": {
           "attended": {
             "choices": {
@@ -439,12 +535,14 @@
             "errorMessage": "Date invalid, use format dd.mm.yyyy",
             "format": "dd.mm.yyyy",
             "helperText": "",
-            "label": "Date"
+            "label": "Date",
+            "pastErrorMessage": "Date must not be in the past"
           },
           "time": {
             "errorMessage": "Time invalid, use format hh:mm",
             "format": "hh:mm",
-            "label": "Time"
+            "label": "Time",
+            "pastErrorMessage": "Time must not be in the past"
           }
         },
         "helperText": "",
@@ -471,6 +569,9 @@
         "content": ""
       },
       "title": "Create venue"
+    },
+    "organisation": {
+      "label": "Organisation"
     },
     "edit": {
       "title": "Edit venue"
@@ -519,19 +620,47 @@
     }
   },
   "generic": {
-    "all": "All"
+    "all": "All",
+    "publishDialog": {
+      "date": {
+        "label": "Registration opening date"
+      },
+      "time": {
+        "label": "Registration opening time",
+        "format": "hh:mm",
+        "errorMessage": "Time invalid, use format hh:mm"
+      },
+      "pastErrorMessage": "Registration opening time must not be in the past"
+    }
   },
   "ticketValidation": {
     "valid": "Ticket is valid",
     "invalid": "Ticket is not valid",
     "error": "Ticket validation failed",
+    "savedStatus": "Recorded arrival: %{children} children, %{adults} adults",
+    "arrivedChildren": {
+      "label": "Arrived children",
+      "helperText": "Booked: %{booked}",
+      "decrement": "Decrease arrived children",
+      "increment": "Increase arrived children"
+    },
+    "arrivedAdults": {
+      "label": "Arrived adults",
+      "helperText": "Booked: %{booked}",
+      "decrement": "Decrease arrived adults",
+      "increment": "Increase arrived adults"
+    },
     "updateTicketAttended": {
       "onSuccess": {
         "attendedMessage": "Ticket owner is now marked as attended",
+        "attendedWithCountsMessage": "Recorded arrival: %{children} children, %{adults} adults",
         "unattendedMessage": "Ticket owner is now marked as unattended"
       },
       "onError": {
         "message": "Ticket processing ended with an error, and the arrival status could not be updated"
+      },
+      "saveButton": {
+        "label": "Save arrival status"
       },
       "switchButton": {
         "label": "Ticket owner has arrived"
@@ -574,6 +703,21 @@
         "error": "Critical error in passwords importing",
         "success": "Ticket system passwords imported!"
       }
+    }
+  },
+  "projects": {
+    "contextMismatch": {
+      "title": "Change project?",
+      "content": "This content belongs to the project %{targetProject}. Your currently selected project is %{currentProject}. Do you want to switch your active project to view this content?",
+      "noAccess": "This content belongs to the project %{targetProject}, which you don't have access to.",
+      "switch": "Switch project",
+      "back": "Back to dashboard",
+      "unknownProject": "Unknown project"
+    }
+  },
+  "api": {
+    "error": {
+      "permissionDenied": "You do not have permission to view or modify this information."
     }
   }
 }

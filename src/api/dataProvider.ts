@@ -49,6 +49,10 @@ import { getProject } from '../domain/dashboard/api';
 import MessagesApi from '../domain/messages/api/messagesApi';
 import EventGroupsApi from '../domain/eventGroups/api/eventGroupsApi';
 import EventsAndEventGroupsApi from '../domain/eventsAndEventGroups/api/eventsAndEventGroupsApi';
+import { getOrganisations } from '../domain/organisations/api/OrganisationApi';
+import { getThemePaths } from '../domain/themePaths/api/ThemePathApi';
+import { getAccessibilities } from '../domain/accessibilities/api/AccessibilityApi';
+import { getLanguages } from '../domain/languages/api/LanguageApi';
 import type { AdminEvent } from '../domain/events/types/EventTypes';
 import type {
   EventGroupNode,
@@ -109,6 +113,22 @@ const METHOD_HANDLERS: MethodHandlers = {
   },
   'events-and-event-groups': {
     LIST: EventsAndEventGroupsApi.getEventsAndEventGroups,
+  },
+  organisations: {
+    LIST: getOrganisations,
+    MANY: getOrganisations,
+  },
+  'theme-paths': {
+    LIST: getThemePaths,
+    MANY: getThemePaths,
+  },
+  accessibilities: {
+    LIST: getAccessibilities,
+    MANY: getAccessibilities,
+  },
+  languages: {
+    LIST: getLanguages,
+    MANY: getLanguages,
   },
 };
 
@@ -196,7 +216,7 @@ const extendedDataProvider = {
   ...baseDataProvider,
   publish: async (
     resource: Extract<Resource, 'events' | 'event-groups'>,
-    params: { id: string }
+    params: { id: string; registrationOpensAt: string }
   ) =>
     await runHandler<MethodHandlerResponse<AdminEvent | EventGroupNode | null>>(
       'PUBLISH',

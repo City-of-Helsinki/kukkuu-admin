@@ -1,6 +1,6 @@
 import { HttpError } from 'react-admin';
 
-import { client } from '../../apolloClient/client';
+import apolloClient from '../../apolloClient/client';
 import {
   queryHandler,
   mutationHandler,
@@ -12,7 +12,12 @@ import {
   handleApiNode,
 } from '../apiUtils';
 
-vi.mock('../apolloClient/client');
+vi.mock('../../apolloClient/client', () => ({
+  default: {
+    query: vi.fn(),
+    mutate: vi.fn(),
+  },
+}));
 
 describe('apiUtils', () => {
   describe('normalizeApiTranslations', () => {
@@ -147,6 +152,45 @@ describe('apiUtils', () => {
     it('returns data with null if node is null', () => {
       const result = handleApiNode(null);
       expect(result).toEqual({ data: null });
+    });
+  });
+
+  describe('queryHandler and mutationHandler', () => {
+    it('maps PERMISSION_DENIED_ERROR to a 403 HttpError', async () => {
+      const permissionError = {
+        message: 'An unknown error occurred.',
+        graphQLErrors: [
+          {
+            message: 'An unknown error occurred.',
+            extensions: { code: 'PERMISSION_DENIED_ERROR' },
+          },
+        ],
+      };
+      apolloClient.query.mockRejectedValueOnce(permissionError);
+
+      await expect(queryHandler({ query: {} })).rejects.toMatchObject({
+        status: 403,
+        message: 'api.error.permissionDenied',
+      });
+
+      apolloClient.mutate.mockRejectedValueOnce(permissionError);
+
+      await expect(mutationHandler({ mutation: {} })).rejects.toMatchObject({
+        status: 403,
+        message: 'api.error.permissionDenied',
+      });
+    });
+
+    it('preserves message and status for other errors', async () => {
+      apolloClient.query.mockRejectedValueOnce({
+        message: 'Network failure',
+        status: 503,
+      });
+
+      await expect(queryHandler({ query: {} })).rejects.toMatchObject({
+        status: 503,
+        message: 'Network failure',
+      });
     });
   });
 });

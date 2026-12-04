@@ -20,13 +20,19 @@ import {
 } from 'react-admin';
 import { Link } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
+import Tooltip from '@mui/material/Tooltip';
 
+import MetricLabelWithTooltip from '../../../common/components/metricLabelWithTooltip/MetricLabelWithTooltip';
 import { toDateString, toDateTimeString } from '../../../common/utils';
 import ViewTitle from '../../../common/components/viewTitle/ViewTitle';
 import LongTextField from '../../../common/components/longTextField/LongTextField';
 import KukkuuPageLayout from '../../application/layout/kukkuuPageLayout/KukkuuPageLayout';
 import KukkuuDetailPage from '../../application/layout/kukkuuDetailPage/KukkuuDetailPage';
 import OccurrenceTimeRangeField from '../../occurrences/fields/OccurrenceTimeRangeField';
+import OccurrenceHasAccessibilitiesField from '../../occurrences/fields/OccurrenceHasAccessibilitiesField';
+import OccurrenceLanguagesField from '../../occurrences/fields/OccurrenceLanguagesField';
 import { PublishedField } from '../fields';
 import { participantsPerInviteChoices, ticketSystemChoices } from '../choices';
 import EventShowActions from './EventShowActions';
@@ -140,6 +146,7 @@ const EventShow = () => {
 };
 
 const EventDetails = () => {
+  const t = useTranslate();
   const [locale] = useLocaleState();
   const record = useRecordContext<AdminEvent>();
   const internalTicketSystem = hasInternalTicketSystem(record);
@@ -159,6 +166,19 @@ const EventDetails = () => {
         <TextField
           source={translatableField('imageAltText')}
           label={'events.fields.imageAltText.label'}
+        />
+        <TextField
+          source="organisation.name"
+          label={'events.fields.organisation.label'}
+        />
+        <FunctionField
+          source="themePaths"
+          label="events.fields.themePaths.label"
+          render={(record: AdminEvent) =>
+            record.themePaths?.length
+              ? record.themePaths.map(({ name }) => name).join(', ')
+              : t('events.fields.themePaths.notSet')
+          }
         />
         <TextField
           source={translatableField('name')}
@@ -216,7 +236,44 @@ const EventDetails = () => {
             ]}
         {/* @ts-ignore - label is magically handled by material-ui */}
         <PublishedField label="events.fields.publishedAt.published.label" />
+        <FunctionField
+          source="registrationOpensAt"
+          label="events.fields.registrationOpensAt.label"
+          render={(record: RaRecord) =>
+            record.registrationOpensAt
+              ? toDateTimeString(new Date(record.registrationOpensAt), locale)
+              : t('events.fields.registrationOpensAt.notSet')
+          }
+        />
       </Tab>
+      {!internalTicketSystem && (
+        <Tab label="events.fields.occurrences.label">
+          <ReferenceManyField
+            label=" "
+            reference="occurrences"
+            target="event_id"
+          >
+            <Datagrid rowClick="show" bulkActionButtons={false}>
+              <FunctionField
+                label="occurrences.fields.time.fields.date.label"
+                source="time"
+                render={(record: RaRecord) =>
+                  toDateString(new Date(record.time), locale)
+                }
+              />
+              <OccurrenceTimeRangeField />
+              <OccurrenceLanguagesField
+                source="languages"
+                label="occurrences.fields.languages.label"
+              />
+              <OccurrenceHasAccessibilitiesField
+                source="accessibilities"
+                label="occurrences.fields.accessibilities.label"
+              />
+            </Datagrid>
+          </ReferenceManyField>
+        </Tab>
+      )}
       {internalTicketSystem ? (
         <Tab label="events.fields.occurrences.label">
           <ReferenceManyField
@@ -243,19 +300,129 @@ const EventDetails = () => {
               </ReferenceField>
               <NumberField
                 source="capacity"
-                label="occurrences.fields.capacity.label"
+                sortable={false}
+                label={
+                  <MetricLabelWithTooltip
+                    label={t('occurrences.fields.capacity.label')}
+                    tooltip={t('occurrences.fields.capacity.tooltip')}
+                  />
+                }
               />
               <NumberField
-                source="enrolmentCount"
-                label="occurrences.fields.enrolmentsCount.label"
+                source="seatCount"
+                sortable={false}
+                label={
+                  <MetricLabelWithTooltip
+                    label={t('arrivalMetrics.seatsReserved.label')}
+                    tooltip={t('arrivalMetrics.seatsReserved.tooltip')}
+                  />
+                }
+              />
+              <FunctionField
+                source="attendedSeats"
+                sortable={false}
+                label={
+                  <MetricLabelWithTooltip
+                    label={t('arrivalMetrics.peopleArrived.label')}
+                    tooltip={t('arrivalMetrics.peopleArrived.tooltip')}
+                  />
+                }
+                render={(occ: RaRecord) => {
+                  const isOverridden =
+                    occ.attendedCountOverride !== null &&
+                    occ.attendedCountOverride !== undefined;
+                  return (
+                    <Box
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                      }}
+                    >
+                      <span>{occ.attendedSeats ?? 0}</span>
+                      {isOverridden && (
+                        <Tooltip
+                          title={
+                            occ.attendedChildrenCountOverride !== null &&
+                            occ.attendedChildrenCountOverride !== undefined &&
+                            occ.attendedAdultsCountOverride !== null &&
+                            occ.attendedAdultsCountOverride !== undefined
+                              ? t(
+                                  'occurrences.fields.attendedCountOverride.tooltipWithBreakdown',
+                                  {
+                                    children: occ.attendedChildrenCountOverride,
+                                    adults: occ.attendedAdultsCountOverride,
+                                    calculated:
+                                      occ.calculatedAttendedSeats ?? '?',
+                                  }
+                                )
+                              : t(
+                                  'occurrences.fields.attendedCountOverride.tooltip',
+                                  {
+                                    calculated:
+                                      occ.calculatedAttendedSeats ?? '?',
+                                  }
+                                )
+                          }
+                          enterTouchDelay={0}
+                          arrow
+                        >
+                          <Chip
+                            size="small"
+                            color="warning"
+                            label={t(
+                              'occurrences.fields.attendedCountOverride.shortBadge'
+                            )}
+                          />
+                        </Tooltip>
+                      )}
+                    </Box>
+                  );
+                }}
+              />
+              <FunctionField
+                label={
+                  <MetricLabelWithTooltip
+                    label={t('arrivalMetrics.spaceLeft.label')}
+                    tooltip={t('arrivalMetrics.spaceLeft.tooltip')}
+                  />
+                }
+                render={(occ: RaRecord) => occ.remainingEmptySeats ?? '—'}
               />
               <NumberField
-                source="attendedEnrolmentCount"
-                label="occurrences.fields.attendedEnrolmentsCount.label"
+                source="pendingArrivalSeats"
+                sortable={false}
+                label={
+                  <MetricLabelWithTooltip
+                    label={t('arrivalMetrics.expectedRemaining.label')}
+                    tooltip={t('arrivalMetrics.expectedRemaining.tooltip')}
+                  />
+                }
+              />
+              <FunctionField
+                source="handledEnrolmentCount"
+                sortable={false}
+                label={
+                  <MetricLabelWithTooltip
+                    label={t('arrivalMetrics.ticketsHandled.label')}
+                    tooltip={t('arrivalMetrics.ticketsHandled.tooltip')}
+                  />
+                }
+                render={(occ: RaRecord) =>
+                  `${occ.handledEnrolmentCount ?? 0} / ${occ.enrolmentCount ?? 0}`
+                }
               />
               <NumberField
                 source="freeSpotNotificationSubscriptionCount"
                 label="occurrences.fields.freeSpotNotificationSubscriptions.label"
+              />
+              <OccurrenceLanguagesField
+                source="languages"
+                label="occurrences.fields.languages.label"
+              />
+              <OccurrenceHasAccessibilitiesField
+                source="accessibilities"
+                label="occurrences.fields.accessibilities.label"
               />
             </Datagrid>
           </ReferenceManyField>
