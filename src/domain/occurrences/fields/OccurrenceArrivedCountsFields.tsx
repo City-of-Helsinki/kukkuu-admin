@@ -149,6 +149,14 @@ const ArrivedCountSelect = ({
   </FormControl>
 );
 
+const formatArrivedCountAriaLabel = (
+  baseLabel: string,
+  childName?: string | null
+) => {
+  const trimmed = childName?.trim();
+  return trimmed ? `${baseLabel} (${trimmed})` : baseLabel;
+};
+
 export const OccurrenceArrivedChildrenField = (_props: {
   label?: React.ReactNode;
 }) => {
@@ -163,7 +171,10 @@ export const OccurrenceArrivedChildrenField = (_props: {
     <ArrivedCountSelect
       value={enrolment.arrivedChildrenCount}
       maxCount={enrolment.bookedChildrenCount ?? 1}
-      ariaLabel={translate('enrolments.fields.arrivedChildrenCount.label')}
+      ariaLabel={formatArrivedCountAriaLabel(
+        translate('enrolments.fields.arrivedChildrenCount.label'),
+        enrolment.child?.name
+      )}
       disabled={saving}
       onSelect={(count) =>
         saveCounts(enrolment, {
@@ -188,7 +199,10 @@ export const OccurrenceArrivedGuardiansField = (_props: {
     <ArrivedCountSelect
       value={enrolment.arrivedGuardiansCount}
       maxCount={enrolment.bookedGuardiansCount ?? 1}
-      ariaLabel={translate('enrolments.fields.arrivedGuardiansCount.label')}
+      ariaLabel={formatArrivedCountAriaLabel(
+        translate('enrolments.fields.arrivedGuardiansCount.label'),
+        enrolment.child?.name
+      )}
       disabled={saving}
       onSelect={(count) =>
         saveCounts(enrolment, {
