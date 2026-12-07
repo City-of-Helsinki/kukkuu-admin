@@ -255,9 +255,22 @@ describe('<OccurrenceShow />', () => {
     },
   };
 
-  const renderOccurrenceShow = (record = occurrenceRecord) => {
+  const renderOccurrenceShow = (
+    record = occurrenceRecord,
+    { canViewFamilies = false } = {}
+  ) => {
     const wrapper = ({ children }) => (
       <AdminContext
+        authProvider={{
+          login: () => Promise.resolve(),
+          logout: () => Promise.resolve(),
+          checkAuth: () => Promise.resolve(),
+          checkError: () => Promise.resolve(),
+          getPermissions: () =>
+            Promise.resolve({
+              canViewFamiliesWithinProject: () => canViewFamilies,
+            }),
+        }}
         dataProvider={testDataProvider({
           getOne: () => Promise.resolve({ data: record }),
           getMany: () => Promise.resolve({ data: [] }),
@@ -394,6 +407,22 @@ describe('<OccurrenceShow />', () => {
     expect(screen.queryByText('Saapuneet henkilöt')).not.toBeInTheDocument();
     expect(
       screen.queryByText('Ilmoittautumisten lukumäärä')
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders child name as a keyboard-focusable link when canViewFamilies is true', async () => {
+    renderOccurrenceShow(occurrenceRecord, { canViewFamilies: true });
+
+    const childLink = await screen.findByRole('link', { name: 'Test Child' });
+    expect(childLink).toHaveAttribute('href', '/children/c-1/show');
+  });
+
+  it('renders child name as plain text when canViewFamilies is false', async () => {
+    renderOccurrenceShow(occurrenceRecord, { canViewFamilies: false });
+
+    expect(await screen.findByText('Test Child')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Test Child' })
     ).not.toBeInTheDocument();
   });
 });

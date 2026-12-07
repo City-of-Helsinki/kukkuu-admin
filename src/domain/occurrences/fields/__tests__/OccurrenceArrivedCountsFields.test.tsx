@@ -27,6 +27,9 @@ type TestEnrolmentRecord = {
     arrivedGuardiansCount: number | null;
     bookedChildrenCount: number;
     bookedGuardiansCount: number;
+    child?: {
+      name: string;
+    };
   };
   cursor: string;
 };
@@ -209,5 +212,32 @@ describe('OccurrenceArrivedCountsFields', () => {
       undefined,
       { arrivedChildrenCount: 2, arrivedGuardiansCount: 1 }
     );
+  });
+
+  it('includes the child name in arrived-count select aria-labels when available', () => {
+    renderWithRecord(
+      <>
+        <OccurrenceArrivedChildrenField />
+        <OccurrenceArrivedGuardiansField />
+      </>,
+      {
+        ...enrolmentRecord,
+        node: {
+          ...enrolmentRecord.node,
+          child: { name: '  Test Child  ' },
+        },
+      }
+    );
+
+    expect(
+      screen.getByRole('combobox', {
+        name: 'enrolments.fields.arrivedChildrenCount.label (Test Child)',
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('combobox', {
+        name: 'enrolments.fields.arrivedGuardiansCount.label (Test Child)',
+      })
+    ).toBeInTheDocument();
   });
 });

@@ -57,61 +57,69 @@ const ParticipantStepper = ({
   incrementLabel,
   onChange,
   disabled = false,
-}: ParticipantStepperProps) => (
-  <Box
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 2,
-    }}
-  >
-    <Box>
-      <Typography variant="subtitle1" fontWeight={600}>
-        {label}
-      </Typography>
-      <Typography variant="caption" color="text.secondary">
-        {helperText}
-      </Typography>
+}: ParticipantStepperProps) => {
+  const labelId = React.useId();
+
+  return (
+    <Box
+      role="group"
+      aria-labelledby={labelId}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 2,
+      }}
+    >
+      <Box>
+        <Typography id={labelId} variant="subtitle1" fontWeight={600}>
+          {label}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {helperText}
+        </Typography>
+      </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <IconButton
+          aria-label={decrementLabel}
+          onClick={() => onChange(Math.max(0, value - 1))}
+          disabled={disabled || value <= 0}
+          sx={{
+            minWidth: 44,
+            minHeight: 44,
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <RemoveIcon />
+        </IconButton>
+        <Typography
+          component="span"
+          variant="h6"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid={`stepper-value-${label}`}
+          sx={{ minWidth: 28, textAlign: 'center', fontWeight: 700 }}
+        >
+          {value}
+        </Typography>
+        <IconButton
+          aria-label={incrementLabel}
+          onClick={() => onChange(Math.min(max, value + 1))}
+          disabled={disabled || value >= max}
+          sx={{
+            minWidth: 44,
+            minHeight: 44,
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <AddIcon />
+        </IconButton>
+      </Box>
     </Box>
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      <IconButton
-        aria-label={decrementLabel}
-        onClick={() => onChange(Math.max(0, value - 1))}
-        disabled={disabled || value <= 0}
-        sx={{
-          minWidth: 44,
-          minHeight: 44,
-          border: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <RemoveIcon />
-      </IconButton>
-      <Typography
-        component="span"
-        variant="h6"
-        data-testid={`stepper-value-${label}`}
-        sx={{ minWidth: 28, textAlign: 'center', fontWeight: 700 }}
-      >
-        {value}
-      </Typography>
-      <IconButton
-        aria-label={incrementLabel}
-        onClick={() => onChange(Math.min(max, value + 1))}
-        disabled={disabled || value >= max}
-        sx={{
-          minWidth: 44,
-          minHeight: 44,
-          border: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <AddIcon />
-      </IconButton>
-    </Box>
-  </Box>
-);
+  );
+};
 
 const TicketValidationPage = () => {
   const t = useTranslate();
