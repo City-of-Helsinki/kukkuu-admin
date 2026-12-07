@@ -6,6 +6,7 @@ import { createTheme } from '@mui/material';
 import moment from 'moment-timezone';
 
 import i18nProvider from '../../../translation/i18nProvider';
+import AppConfig from '../../../../domain/application/AppConfig';
 import PublishDialog from '../PublishDialog';
 
 const onConfirm = vi.fn();
@@ -108,5 +109,26 @@ describe('<PublishDialog />', () => {
 
     expect(getDateInput()).toHaveValue('');
     expect(getTimeInput()).toHaveValue('');
+  });
+
+  it('interprets entered date and time in AppConfig.timezone even when default tz differs', async () => {
+    const user = userEvent.setup();
+    moment.tz.setDefault('UTC');
+    try {
+      renderDialog();
+      const tomorrow = moment.tz(AppConfig.timezone).add(1, 'day');
+      const dateStr = tomorrow.format('YYYY-MM-DD');
+
+      await fill(user, dateStr, '8:15');
+      await user.click(getConfirmButton());
+
+      expect(onConfirm).toHaveBeenCalledWith(
+        moment
+          .tz(`${dateStr} 8:15`, 'YYYY-MM-DD H:mm', AppConfig.timezone)
+          .toISOString()
+      );
+    } finally {
+      moment.tz.setDefault();
+    }
   });
 });

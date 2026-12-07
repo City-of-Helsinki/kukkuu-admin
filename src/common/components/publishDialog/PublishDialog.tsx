@@ -10,6 +10,8 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import moment from 'moment-timezone';
 
+import AppConfig from '../../../domain/application/AppConfig';
+
 // The value format of <input type="date">
 const DATE_FORMAT = 'YYYY-MM-DD';
 // Strict parsing with "H" accepts both "8:15" and "08:15"
@@ -28,10 +30,11 @@ type Props = {
 
 const parseRegistrationOpensAt = (date: string, time: string) => {
   if (!date || !time) return null;
-  const parsed = moment(
+  const parsed = moment.tz(
     `${date} ${time}`,
     `${DATE_FORMAT} ${TIME_FORMAT}`,
-    true
+    true,
+    AppConfig.timezone
   );
   return parsed.isValid() ? parsed : null;
 };
@@ -54,7 +57,8 @@ const PublishDialog = ({
   const isTimeFormatInvalid =
     time !== '' && !moment(time, TIME_FORMAT, true).isValid();
   const isInPast =
-    registrationOpensAt !== null && !registrationOpensAt.isAfter(moment());
+    registrationOpensAt !== null &&
+    !registrationOpensAt.isAfter(moment.tz(AppConfig.timezone));
 
   let timeErrorMessage: string | undefined;
   if (isTimeFormatInvalid && isTimeTouched) {
@@ -98,7 +102,9 @@ const PublishDialog = ({
             value={date}
             onChange={(event) => setDate(event.target.value)}
             InputLabelProps={{ shrink: true }}
-            inputProps={{ min: moment().format(DATE_FORMAT) }}
+            inputProps={{
+              min: moment.tz(AppConfig.timezone).format(DATE_FORMAT),
+            }}
           />
           <TextField
             type="text"
