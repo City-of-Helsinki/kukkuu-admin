@@ -11,11 +11,15 @@ import DateTimeTextInput, {
 } from '../DateTimeTextField';
 import AppConfig from '../../../../domain/application/AppConfig';
 
-vi.mock('react-admin', () => ({
-  useRecordContext: vi.fn(),
-  useTranslate: vi.fn(),
-  useInput: vi.fn(),
-}));
+vi.mock('react-admin', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useRecordContext: vi.fn(),
+    useTranslate: vi.fn(),
+    useInput: vi.fn(),
+  };
+});
 
 describe('DateTimeTextInput component', () => {
   beforeEach(() => {
@@ -209,5 +213,55 @@ describe('DateTimeTextInput component', () => {
     expect(
       screen.getByLabelText(/occurrences.fields.time.fields.date.label/i)
     ).toBeInTheDocument();
+  });
+
+  it('passes required() validator to useInput when required is true and rejects empty strings', () => {
+    useRecordContext.mockReturnValue(undefined);
+    useTranslate.mockReturnValue((key) => key);
+    useInput.mockReturnValue({
+      field: { value: '' },
+      fieldState: { invalid: false },
+      formState: { isSubmitted: false },
+    });
+
+    render(<DateTimeTextInput variant="outlined" required disabled={false} />);
+
+    const dateCall = useInput.mock.calls.find(
+      ([args]) => args.source === 'date'
+    )?.[0];
+    const timeCall = useInput.mock.calls.find(
+      ([args]) => args.source === 'timeField'
+    )?.[0];
+
+    expect(Array.isArray(dateCall.validate)).toBe(true);
+    expect(dateCall.validate[0]('')).toBe('ra.validation.required');
+    expect(Array.isArray(timeCall.validate)).toBe(true);
+    expect(timeCall.validate[0]('')).toBe('ra.validation.required');
+  });
+
+  it('does not attach required() validator when required is false', () => {
+    useRecordContext.mockReturnValue(undefined);
+    useTranslate.mockReturnValue((key) => key);
+    useInput.mockReturnValue({
+      field: { value: '' },
+      fieldState: { invalid: false },
+      formState: { isSubmitted: false },
+    });
+
+    render(
+      <DateTimeTextInput variant="outlined" required={false} disabled={false} />
+    );
+
+    const dateCall = useInput.mock.calls.find(
+      ([args]) => args.source === 'date'
+    )?.[0];
+    const timeCall = useInput.mock.calls.find(
+      ([args]) => args.source === 'timeField'
+    )?.[0];
+
+    expect(typeof dateCall.validate).toBe('function');
+    expect(dateCall.validate('')).toBeUndefined();
+    expect(typeof timeCall.validate).toBe('function');
+    expect(timeCall.validate('')).toBeUndefined();
   });
 });

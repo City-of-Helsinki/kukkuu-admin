@@ -2,6 +2,7 @@ import React from 'react';
 import {
   type InputProps,
   type Validator,
+  required as requiredValidator,
   useInput,
   useRecordContext,
   useTranslate,
@@ -63,7 +64,7 @@ const BoundedTextField = (props: BoundedTextFieldProps) => {
       {...nonControllerField}
       sx={{ width: '100%' }}
       size="small"
-      error={!!(isTouched && error)}
+      error={!!((isTouched || isSubmitted) && error)}
       helperText={
         (isTouched || isSubmitted) && !!error
           ? translate(
@@ -218,16 +219,18 @@ const DateTimeTextInput = ({
 
   const translate = useTranslate();
 
-  const dateValidator = React.useMemo(
-    () =>
-      futureOnly ? createValidateDate({ futureOnly: true }) : validateDate,
-    [futureOnly]
-  );
-  const timeValidator = React.useMemo(
-    () =>
-      futureOnly ? createValidateTime({ futureOnly: true }) : validateTime,
-    [futureOnly]
-  );
+  const dateValidator = React.useMemo(() => {
+    const validator = futureOnly
+      ? createValidateDate({ futureOnly: true })
+      : validateDate;
+    return required ? [requiredValidator(), validator] : validator;
+  }, [futureOnly, required]);
+  const timeValidator = React.useMemo(() => {
+    const validator = futureOnly
+      ? createValidateTime({ futureOnly: true })
+      : validateTime;
+    return required ? [requiredValidator(), validator] : validator;
+  }, [futureOnly, required]);
 
   const dateLabel = `${translate(
     'occurrences.fields.time.fields.date.label'
