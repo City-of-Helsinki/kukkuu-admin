@@ -6,8 +6,13 @@ import {
   ResourceContextProvider,
 } from 'react-admin';
 import { vi } from 'vitest';
+import * as apolloClient from '@apollo/client';
 
 import EventCreate from '../EventCreate';
+import {
+  EventGroupsDocument,
+  MyAdminProfileDocument,
+} from '../../../api/generatedTypes/graphql';
 
 // Mock KukkuuCreatePage to intercept reactAdminProps.transform
 vi.mock(
@@ -50,11 +55,42 @@ vi.mock('react-router-dom', async (importOriginal) => {
 describe('EventCreate', () => {
   beforeEach(() => {
     document.body.dataset.transformResult = '';
+    vi.spyOn(apolloClient, 'useQuery').mockImplementation((query) => {
+      if (query === MyAdminProfileDocument) {
+        return {
+          data: {
+            myAdminProfile: {
+              projects: {
+                edges: [
+                  { node: { id: 'project-1', year: 2023, name: 'Project 1' } },
+                ],
+              },
+            },
+          },
+        } as any;
+      }
+      if (query === EventGroupsDocument) {
+        return {
+          data: {
+            eventGroups: {
+              edges: [{ node: { id: 'group-1', name: 'Group 1' } }],
+            },
+          },
+        } as any;
+      }
+      return { data: null } as any;
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   const dataProvider = {
     ...testDataProvider(),
-    getOne: () => Promise.resolve({ data: { id: 'event-id' } }),
+    getOne: vi.fn(() => Promise.resolve({ data: { id: 'event-id' } })),
+    getList: vi.fn(() => Promise.resolve({ data: [], total: 0 })),
+    getMany: vi.fn(() => Promise.resolve({ data: [] })),
   } as any;
 
   it('uses data.eventGroupId from the form when copying an event', async () => {
