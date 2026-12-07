@@ -275,4 +275,35 @@ describe('TicketValidationPage', () => {
       ).toBeInTheDocument();
     });
   });
+
+  describe('accessibility', () => {
+    it('renders stepper groups with labels and polite live regions for counts', () => {
+      mockedUseVerifyTicketQuery.mockReturnValue(
+        mockUseVerifyTicketQueryResponse
+      );
+      render(<TicketValidationPage />, { wrapper: ThemeProvider });
+
+      expect(
+        screen.getByRole('group', {
+          name: 'ticketValidation.arrivedChildren.label',
+        })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('group', {
+          name: 'ticketValidation.arrivedAdults.label',
+        })
+      ).toBeInTheDocument();
+
+      const childrenValue = screen.getByTestId(
+        'stepper-value-ticketValidation.arrivedChildren.label'
+      );
+      const adultsValue = screen.getByTestId(
+        'stepper-value-ticketValidation.arrivedAdults.label'
+      );
+      expect(childrenValue).toHaveAttribute('aria-live', 'polite');
+      expect(childrenValue).toHaveAttribute('aria-atomic', 'true');
+      expect(adultsValue).toHaveAttribute('aria-live', 'polite');
+      expect(adultsValue).toHaveAttribute('aria-atomic', 'true');
+    });
+  });
 });

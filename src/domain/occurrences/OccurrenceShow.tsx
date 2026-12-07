@@ -14,10 +14,11 @@ import {
   FunctionField,
   useGetOne,
 } from 'react-admin';
-import { useParams } from 'react-router-dom';
+import { Link as RouterLink, useParams } from 'react-router-dom';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
+import MuiLink from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
 import ArrivalMetricsPanel from '../../common/components/arrivalMetricsPanel/ArrivalMetricsPanel';
@@ -108,6 +109,11 @@ export const getEnrolmentTotalSeats = (enrolmentEdge: EnrolmentNodeEdge) =>
 export const getAccessibilityNames = (occurrence: OccurrenceNode) =>
   occurrence.accessibilities?.map(({ name }) => name).join(', ') ?? '';
 
+const getChildShowPath = (enrolmentEdge?: Partial<EnrolmentNodeEdge>) => {
+  const childId = enrolmentEdge?.node?.child?.id;
+  return childId ? `/children/${encodeURIComponent(childId)}/show` : null;
+};
+
 export const getEnrolmentRowClick = (
   canViewFamilies: boolean
 ): RowClickFunction | false => {
@@ -115,10 +121,8 @@ export const getEnrolmentRowClick = (
     return false;
   }
 
-  return (_id: Identifier, _resource: string, record: RaRecord<Identifier>) => {
-    const childId = (record as Partial<EnrolmentNodeEdge>)?.node?.child?.id;
-    return childId ? `/children/${encodeURIComponent(childId)}/show` : false;
-  };
+  return (_id: Identifier, _resource: string, record: RaRecord<Identifier>) =>
+    getChildShowPath(record as Partial<EnrolmentNodeEdge>) ?? false;
 };
 
 const OccurrenceShow = () => {
@@ -244,7 +248,28 @@ const OccurrenceShow = () => {
             <Datagrid bulkActionButtons={false} rowClick={rowClick}>
               <FunctionField<EnrolmentNodeEdge>
                 label="children.fields.name.label"
-                render={withEnrolment(getChildFullName, () => null)}
+                render={withEnrolment(
+                  (enrolmentEdge) => {
+                    const name = getChildFullName(enrolmentEdge);
+                    const childPath = canViewFamilies
+                      ? getChildShowPath(enrolmentEdge)
+                      : null;
+                    if (!name || !childPath) {
+                      return name ?? null;
+                    }
+                    return (
+                      <MuiLink
+                        component={RouterLink}
+                        to={childPath}
+                        underline="hover"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {name}
+                      </MuiLink>
+                    );
+                  },
+                  () => null
+                )}
               />
               <FunctionField<EnrolmentNodeEdge>
                 label="enrolments.fields.totalSeats.label"
