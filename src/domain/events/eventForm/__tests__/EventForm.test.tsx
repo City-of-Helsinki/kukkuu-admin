@@ -533,7 +533,7 @@ describe('EventForm theme paths', () => {
 
         await waitFor(() =>
           expect(
-            screen.getByRole('combobox', { name: /^Project/i })
+            screen.getByRole('combobox', { name: /^Projekti/i })
           ).toBeInvalid()
         );
         expect(save).not.toHaveBeenCalled();

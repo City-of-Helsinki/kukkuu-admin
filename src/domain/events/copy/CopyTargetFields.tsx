@@ -112,6 +112,7 @@ export const CopyTargetFields = ({
       </Typography>
       <SelectInput
         source="projectId"
+        label="events.copy.projectLabel"
         choices={projects}
         optionText={(choice) => `${choice.year} ${choice.name}`}
         optionValue="id"
@@ -123,6 +124,7 @@ export const CopyTargetFields = ({
       {resource === 'events' && (
         <SelectInput
           source="eventGroupId"
+          label="events.copy.eventGroupLabel"
           choices={eventGroups}
           optionText="name"
           optionValue="id"

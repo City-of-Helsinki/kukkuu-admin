@@ -84,12 +84,17 @@ describe('CopyTargetFields', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('combobox', { name: /projectId/i })
+        screen.getByRole('combobox', { name: /events\.copy\.projectLabel/i })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('combobox', { name: /events\.copy\.eventGroupLabel/i })
       ).toBeInTheDocument();
     });
 
     // Change project
-    const projectSelect = screen.getByRole('combobox', { name: /projectId/i });
+    const projectSelect = screen.getByRole('combobox', {
+      name: /events\.copy\.projectLabel/i,
+    });
 
     fireEvent.mouseDown(projectSelect);
 
