@@ -484,7 +484,6 @@
         "shortBadge": "Åsidosatt",
         "tooltip": "Manuellt åsidosatt (beräknat från anmälningar: %{calculated})",
         "tooltipWithBreakdown": "Manuellt åsidosatt: %{children} barn, %{adults} vuxna (beräknat från anmälningar: %{calculated}). Deltagare i anmälningstabellen räknas inte.",
-        "alert": "Ankomstantalet är manuellt åsidosatt till %{override} (beräknat från anmälningar: %{calculated}). Deltagare i anmälningstabellen nedan räknas inte med i totaler eller rapporter.",
         "alertWithBreakdown": "Ankomstantalet är manuellt åsidosatt till %{override} (%{children} barn, %{adults} vuxna; beräknat från anmälningar: %{calculated}). Deltagare i anmälningstabellen nedan räknas inte med i totaler eller rapporter."
       },
       "arrivalSummary": {
