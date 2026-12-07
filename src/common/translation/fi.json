@@ -481,7 +481,6 @@
         "shortBadge": "Korvattu",
         "tooltip": "Manuaalisesti korvattu (ilmoittautumisista laskettu: %{calculated})",
         "tooltipWithBreakdown": "Manuaalisesti korvattu: %{children} lasta, %{adults} aikuista (ilmoittautumisista laskettu: %{calculated}). Ilmoittautumistaulukon saapujia ei lasketa.",
-        "alert": "Saapujamäärä on korvattu manuaalisesti arvoon %{override} (ilmoittautumisista laskettu: %{calculated}). Alla olevan ilmoittautumistaulukon saapujamääriä ei lasketa mukaan yhteismääriin eikä raportteihin.",
         "alertWithBreakdown": "Saapujamäärä on korvattu manuaalisesti arvoon %{override} (%{children} lasta, %{adults} aikuista; ilmoittautumisista laskettu: %{calculated}). Alla olevan ilmoittautumistaulukon saapujamääriä ei lasketa mukaan yhteismääriin eikä raportteihin."
       },
       "arrivalSummary": {

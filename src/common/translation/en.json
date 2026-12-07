@@ -484,7 +484,6 @@
         "shortBadge": "Overridden",
         "tooltip": "Manually overridden (calculated from enrolments: %{calculated})",
         "tooltipWithBreakdown": "Manually overridden: %{children} children, %{adults} adults (calculated from enrolments: %{calculated}). Enrolments table attendees are not counted.",
-        "alert": "Arrival count is manually overridden to %{override} (calculated from enrolments: %{calculated}). Per-enrolment attendees in the table below are not counted in totals or reports.",
         "alertWithBreakdown": "Arrival count is manually overridden to %{override} (%{children} children, %{adults} adults; calculated from enrolments: %{calculated}). Per-enrolment attendees in the table below are not counted in totals or reports."
       },
       "arrivalSummary": {

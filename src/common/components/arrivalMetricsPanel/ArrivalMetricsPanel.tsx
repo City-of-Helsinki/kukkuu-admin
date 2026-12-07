@@ -42,11 +42,6 @@ const ArrivalMetricsPanel = ({
   const translate = useTranslate();
   const isOverridden =
     attendedCountOverride !== undefined && attendedCountOverride !== null;
-  const hasBreakdown =
-    attendedChildrenCountOverride !== undefined &&
-    attendedChildrenCountOverride !== null &&
-    attendedAdultsCountOverride !== undefined &&
-    attendedAdultsCountOverride !== null;
   const unhandledTickets = Math.max(enrolmentCount - handledEnrolmentCount, 0);
 
   const rows = [
@@ -108,20 +103,15 @@ const ArrivalMetricsPanel = ({
         <Stack spacing={1.25}>
           {isOverridden && (
             <Alert severity="warning" sx={{ py: 0.5 }}>
-              {hasBreakdown
-                ? translate(
-                    'occurrences.fields.attendedCountOverride.alertWithBreakdown',
-                    {
-                      override: attendedCountOverride,
-                      children: attendedChildrenCountOverride,
-                      adults: attendedAdultsCountOverride,
-                      calculated: calculatedAttendedSeats ?? '?',
-                    }
-                  )
-                : translate('occurrences.fields.attendedCountOverride.alert', {
-                    override: attendedCountOverride,
-                    calculated: calculatedAttendedSeats ?? '?',
-                  })}
+              {translate(
+                'occurrences.fields.attendedCountOverride.alertWithBreakdown',
+                {
+                  override: attendedCountOverride,
+                  children: attendedChildrenCountOverride ?? 0,
+                  adults: attendedAdultsCountOverride ?? 0,
+                  calculated: calculatedAttendedSeats ?? '?',
+                }
+              )}
             </Alert>
           )}
           {rows.map((row, idx) => (
