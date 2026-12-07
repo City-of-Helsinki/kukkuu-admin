@@ -103,6 +103,8 @@
     "copy": {
       "title": "Kopioinnin kohde",
       "description": "Valitse kohde, johon haluat kopioida.",
+      "projectLabel": "Projekti",
+      "eventGroupLabel": "Tapahtumaryhmä",
       "eventGroupHelperText": "Tapahtumaryhmä valitussa projektissa.",
       "projectHelperText": "Valitse nykyinen projekti kopioidaksesi tapahtuman sen sisälle, tai valitse toinen projekti kopioidaksesi toiselle vuodelle."
     },

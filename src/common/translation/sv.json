@@ -102,6 +102,8 @@
     "copy": {
       "title": "Kopieringens mål",
       "description": "Välj målet dit du vill kopiera.",
+      "projectLabel": "Projekt",
+      "eventGroupLabel": "Evenemangsgrupp",
       "eventGroupHelperText": "Målevenemangsgrupp i det valda projektet.",
       "projectHelperText": "Välj det nuvarande projektet för att kopiera evenemanget inom samma projekt, eller välj ett annat projekt för att kopiera till ett annat år."
     },
