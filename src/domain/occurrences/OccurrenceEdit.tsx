@@ -22,6 +22,7 @@ import OccurrenceLanguageInput from './OccurrenceLanguageInput';
 import { hasInternalTicketSystem } from '../events/utils';
 import type { OccurrenceNode } from '../api/generatedTypes/graphql';
 import { ProjectContextGuard } from '../projects/components/ProjectContextGuard';
+import { useProjectId } from '../projects/useProjectId';
 
 const OccurrenceEditToolbar = ({
   redirect: redirectPath,
@@ -64,6 +65,7 @@ const OccurrenceEditReferenceInput = (props: any) => {
 
 const OccurrenceEditForm = () => {
   const record = useRecordContext<OccurrenceNode>();
+  const projectId = useProjectId();
   const isInternal = hasInternalTicketSystem(record?.event);
   const redirect = record?.event?.id
     ? () => `/events/${record.event.id}/show/1`
@@ -83,6 +85,9 @@ const OccurrenceEditForm = () => {
             label="occurrences.fields.venue.label"
             source="venue.id"
             reference="venues"
+            // Scope the reference list (and its cache) to the active project so
+            // venues cached for another project are not shown during a refetch.
+            filter={projectId ? { projectId } : undefined}
             isRequired
             fullWidth
           >
