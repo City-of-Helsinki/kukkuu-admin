@@ -24,7 +24,9 @@ import type { VenueQuery, VenuesQuery } from '../../api/generatedTypes/graphql';
 const getVenues: MethodHandler = async (params: MethodHandlerParams) => {
   const response: ApolloQueryResult<VenuesQuery> = await queryHandler({
     query: venuesQuery,
-    variables: { projectId: projectService.projectId },
+    variables: {
+      projectId: params.filter?.projectId ?? projectService.projectId,
+    },
   });
   return handleApiConnection(response.data.venues);
 };
