@@ -116,18 +116,21 @@ export const ProjectContextGuard = ({
       })
     : translate('projects.contextMismatch.title');
 
-  const contentText = isError
-    ? translate('projects.contextMismatch.errorContent', {
-        _: 'An error occurred while loading your profile to verify project access.',
-      })
-    : hasAccess
-      ? translate('projects.contextMismatch.content', {
-          targetProject: targetProjectName,
-          currentProject: currentProjectName,
-        })
-      : translate('projects.contextMismatch.noAccess', {
-          targetProject: targetProjectName,
-        });
+  let contentText: string;
+  if (isError) {
+    contentText = translate('projects.contextMismatch.errorContent', {
+      _: 'An error occurred while loading your profile to verify project access.',
+    });
+  } else if (hasAccess) {
+    contentText = translate('projects.contextMismatch.content', {
+      targetProject: targetProjectName,
+      currentProject: currentProjectName,
+    });
+  } else {
+    contentText = translate('projects.contextMismatch.noAccess', {
+      targetProject: targetProjectName,
+    });
+  }
 
   return (
     <Dialog open={true} disableEscapeKeyDown>
