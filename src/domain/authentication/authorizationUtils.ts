@@ -20,10 +20,20 @@ export type UnauthorizedReason = 'no_project' | 'no_organisation' | 'generic';
 export type PermissionKey = Exclude<keyof ProjectPermissionsType, '__typename'>;
 
 export type PermissionObject = Record<string, PermissionKey[]>;
+
+/**
+ * Version of the authorization rules used to produce the cached permissions.
+ * Bump this whenever `resolveAuthorization` (or the shape of the cached
+ * permissions) changes so that roles cached under an older rule are discarded
+ * instead of being reused from session storage after a reload.
+ */
+export const PERMISSION_STORAGE_VERSION = 1;
+
 /**
  * Shape of authorization data persisted in session storage.
  */
 export type PermissionStorage = {
+  version: number;
   role: Role;
   unauthorizedReason?: UnauthorizedReason;
   projects: PermissionObject;
@@ -57,6 +67,7 @@ export type AuthorizationDecision = {
  * Default fallback storage state used when an error occurs or authorization fails.
  */
 export const DEFAULT_UNAUTHORIZED_STORAGE: PermissionStorage = {
+  version: PERMISSION_STORAGE_VERSION,
   role: 'none',
   unauthorizedReason: 'generic',
   projects: {},
