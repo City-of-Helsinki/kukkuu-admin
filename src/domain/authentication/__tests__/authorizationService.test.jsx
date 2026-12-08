@@ -19,6 +19,7 @@ describe('authorizationService', () => {
       .spyOn(dataProvider, 'getMyAdminProfile')
       .mockResolvedValue({
         data: {
+          isEventOrganiser: true,
           projects: {
             edges: [
               {

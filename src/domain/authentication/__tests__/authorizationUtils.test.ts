@@ -121,7 +121,7 @@ describe('authorizationUtils', () => {
       });
     });
 
-    it('returns role: admin when user has projects and organisations', () => {
+    it('returns generic when user is neither system admin nor event organiser', () => {
       const result = resolveAuthorization({
         projects: [baseProject],
         organisations: [baseOrg],
@@ -130,7 +130,8 @@ describe('authorizationUtils', () => {
       });
 
       expect(result).toEqual({
-        role: 'admin',
+        role: 'none',
+        unauthorizedReason: 'generic',
       });
     });
 

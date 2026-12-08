@@ -35,6 +35,7 @@ describe('authService', () => {
     vi.spyOn(dataProvider, 'getMyAdminProfile').mockResolvedValue({
       data: {
         id: btoa('AdminNode:123'),
+        isEventOrganiser: true,
         projects: {
           edges: [
             {
