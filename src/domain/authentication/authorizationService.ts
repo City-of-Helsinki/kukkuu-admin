@@ -2,6 +2,7 @@ import dataProvider from '../../api/dataProvider';
 import projectService from '../projects/projectService';
 import {
   DEFAULT_UNAUTHORIZED_STORAGE,
+  PERMISSION_STORAGE_VERSION,
   extractProfileData,
   getProjectPermissions,
   resolveAuthorization,
@@ -39,7 +40,15 @@ export class AuthorizationService {
       return null;
     }
 
-    return JSON.parse(storage) as PermissionStorage;
+    const parsedStorage = JSON.parse(storage) as PermissionStorage;
+
+    // Ignore permissions cached under a different authorization rules version
+    // so a role granted under an older rule is not reused after a reload.
+    if (parsedStorage.version !== PERMISSION_STORAGE_VERSION) {
+      return null;
+    }
+
+    return parsedStorage;
   }
 
   async fetchRole(): Promise<void> {
@@ -112,6 +121,7 @@ export class AuthorizationService {
     const nextStorage = {
       ...this.permissionStorage,
       ...storage,
+      version: PERMISSION_STORAGE_VERSION,
     };
 
     sessionStorage.setItem(PERMISSIONS, JSON.stringify(nextStorage));
