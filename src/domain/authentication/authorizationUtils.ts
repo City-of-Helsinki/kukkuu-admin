@@ -87,7 +87,7 @@ export function extractProfileData(
  * Evaluates authorization rules to determine user role and reason:
  * 1. User must have at least one project assigned ('no_project').
  * 2. Non-system-administrators must belong to at least one organisation ('no_organisation').
- * 3. System administrators or users with assigned projects and organisations receive 'admin'.
+ * 3. System administrators or event organisers receive 'admin'; otherwise 'generic'.
  *
  * @param profile - The normalized admin profile data.
  * @returns The authorization decision containing role and optional unauthorizedReason.
@@ -105,7 +105,7 @@ export function resolveAuthorization(
     return { role: 'none', unauthorizedReason: 'no_organisation' };
   }
 
-  if (isSystemAdmin || isEventOrganiser || organisations.length > 0) {
+  if (isSystemAdmin || isEventOrganiser) {
     return { role: 'admin' };
   }
 
