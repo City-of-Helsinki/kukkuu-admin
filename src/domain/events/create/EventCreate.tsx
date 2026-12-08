@@ -38,11 +38,12 @@ const useEventCreateProps = () => {
     };
   };
 
-  const redirect = isCopy
-    ? () => `/events/${copyFrom}/show`
-    : isAddingEventToEventGroup
-      ? () => `/event-groups/${eventGroupId}/show`
-      : 'show';
+  let redirect: string | (() => string) = 'show';
+  if (isCopy) {
+    redirect = () => `/events/${copyFrom}/show`;
+  } else if (isAddingEventToEventGroup) {
+    redirect = () => `/event-groups/${eventGroupId}/show`;
+  }
 
   // Prepopulate record from copySource, stripping fields that shouldn't be copied
   const defaultRecord = record

@@ -5,7 +5,7 @@ const PROJECT_ID_KEY = 'projectId';
 type Listener = (projectId: string | null) => void;
 
 class ProjectService {
-  private listeners = new Set<Listener>();
+  private readonly listeners = new Set<Listener>();
 
   get projectId(): string | null {
     return localStorage.getItem(PROJECT_ID_KEY);
