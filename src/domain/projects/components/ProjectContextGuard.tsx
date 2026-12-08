@@ -55,7 +55,8 @@ export const ProjectContextGuard = ({
   const targetId =
     record?.project?.id ??
     record?.event?.project?.id ??
-    recordContext?.project?.id;
+    recordContext?.project?.id ??
+    recordContext?.event?.project?.id;
   const navigate = useNavigate();
   const refresh = useRefresh();
   const translate = useTranslate();
