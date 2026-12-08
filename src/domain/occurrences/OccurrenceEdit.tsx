@@ -21,6 +21,7 @@ import AccessibilityInput from './AccessibilityInput';
 import OccurrenceLanguageInput from './OccurrenceLanguageInput';
 import { hasInternalTicketSystem } from '../events/utils';
 import type { OccurrenceNode } from '../api/generatedTypes/graphql';
+import { ProjectContextGuard } from '../projects/components/ProjectContextGuard';
 
 const OccurrenceEditToolbar = ({
   redirect: redirectPath,
@@ -109,7 +110,9 @@ const OccurrenceEdit = () => {
   return (
     <Grid container direction="column" item>
       <KukkuuEdit mutationMode="pessimistic" redirect="show">
-        <OccurrenceEditForm />
+        <ProjectContextGuard>
+          <OccurrenceEditForm />
+        </ProjectContextGuard>
       </KukkuuEdit>
     </Grid>
   );

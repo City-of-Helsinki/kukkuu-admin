@@ -123,6 +123,18 @@ describe('ProjectContextGuard', () => {
     ).toBeInTheDocument();
   });
 
+  it('falls back to nested event project in recordContext when record prop is omitted', () => {
+    vi.mocked(ReactAdmin.useRecordContext).mockReturnValue({
+      event: { project: { id: 'project-2' } },
+    });
+    renderComponent();
+
+    expect(screen.queryByText('Child Content')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('projects.contextMismatch.title')
+    ).toBeInTheDocument();
+  });
+
   it('renders prompt if record project mismatches active context and user has access to it', async () => {
     renderComponent({ project: { id: 'project-2' } });
 
