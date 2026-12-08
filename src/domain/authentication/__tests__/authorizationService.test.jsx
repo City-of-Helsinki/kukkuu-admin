@@ -1,9 +1,16 @@
 import dataProvider from '../../../api/dataProvider';
 import projectService from '../../projects/projectService';
 import authorizationService, { PERMISSIONS } from '../authorizationService';
+import { PERMISSION_STORAGE_VERSION } from '../authorizationUtils';
 
 const setPermissions = (permissions = 'admin') => {
-  sessionStorage.setItem(PERMISSIONS, JSON.stringify({ role: permissions }));
+  sessionStorage.setItem(
+    PERMISSIONS,
+    JSON.stringify({
+      version: PERMISSION_STORAGE_VERSION,
+      role: permissions,
+    })
+  );
 
   expect(JSON.parse(sessionStorage.getItem(PERMISSIONS)).role).toBe(
     permissions
@@ -195,6 +202,7 @@ describe('authorizationService', () => {
       await authorizationService.fetchRole();
 
       expect(JSON.parse(sessionStorage.getItem(PERMISSIONS))).toEqual({
+        version: PERMISSION_STORAGE_VERSION,
         role: 'none',
         unauthorizedReason: 'generic',
         projects: {},
@@ -211,6 +219,19 @@ describe('authorizationService', () => {
 
     it('should return false when there is no role stored session storage', () => {
       expect(authorizationService.isAuthorized()).toEqual(false);
+    });
+
+    it('should ignore permissions cached under an older rules version', () => {
+      sessionStorage.setItem(
+        PERMISSIONS,
+        JSON.stringify({
+          version: PERMISSION_STORAGE_VERSION - 1,
+          role: 'admin',
+        })
+      );
+
+      expect(authorizationService.isAuthorized()).toEqual(false);
+      expect(authorizationService.getRole()).toBeNull();
     });
   });
 
