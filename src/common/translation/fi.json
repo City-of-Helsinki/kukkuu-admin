@@ -708,7 +708,10 @@
       "noAccess": "Tämä sisältö kuuluu projektiin %{targetProject}, johon sinulla ei ole käyttöoikeutta.",
       "switch": "Vaihda projektia",
       "back": "Takaisin etusivulle",
-      "unknownProject": "Tuntematon projekti"
+      "unknownProject": "Tuntematon projekti",
+      "errorTitle": "Virhe profiilin lataamisessa",
+      "errorContent": "Profiilisi lataamisessa tapahtui virhe projektin käyttöoikeuksien tarkistamisen yhteydessä.",
+      "retry": "Yritä uudelleen"
     }
   },
   "api": {

@@ -713,7 +713,10 @@
       "noAccess": "Detta innehåll tillhör projektet %{targetProject}, som du inte har åtkomst till.",
       "switch": "Byt projekt",
       "back": "Tillbaka till startsidan",
-      "unknownProject": "Okänt projekt"
+      "unknownProject": "Okänt projekt",
+      "errorTitle": "Fel vid inläsning av profil",
+      "errorContent": "Ett fel uppstod när din profil skulle laddas för att verifiera projektåtkomst.",
+      "retry": "Försök igen"
     }
   },
   "api": {

@@ -183,4 +183,26 @@ describe('ProjectContextGuard', () => {
       screen.getByText('projects.contextMismatch.back')
     ).toBeInTheDocument();
   });
+
+  it('renders error dialog with retry action when profile query fails', () => {
+    const mockRefetch = vi.fn();
+    vi.mocked(useQuery).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: mockRefetch,
+    } as any);
+
+    renderComponent({ project: { id: 'project-2' } });
+
+    expect(
+      screen.getByText('projects.contextMismatch.errorTitle')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('projects.contextMismatch.errorContent')
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('projects.contextMismatch.retry'));
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
+  });
 });
