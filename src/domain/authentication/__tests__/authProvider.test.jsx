@@ -93,6 +93,57 @@ describe('authProvider', () => {
         expect(window.location.href).toEqual('/unauthorized');
       });
     });
+
+    it('should fetch role when authenticated with missing or obsolete permissions and resolve for admin', async () => {
+      vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+      vi.spyOn(authorizationService, 'isAuthorized')
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(true);
+      const fetchRoleSpy = vi
+        .spyOn(authorizationService, 'fetchRole')
+        .mockResolvedValueOnce();
+      vi.spyOn(authorizationService, 'getRole').mockReturnValueOnce('admin');
+
+      await expect(authProvider.checkAuth()).resolves.toEqual();
+      expect(fetchRoleSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fetch role when authenticated with missing or obsolete permissions and redirect for none', async () => {
+      vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+      vi.spyOn(authorizationService, 'isAuthorized')
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(true);
+      const fetchRoleSpy = vi
+        .spyOn(authorizationService, 'fetchRole')
+        .mockResolvedValueOnce();
+      vi.spyOn(authorizationService, 'getRole').mockReturnValueOnce('none');
+      Object.defineProperty(window, 'location', {
+        writable: true,
+        value: { assign: vi.fn() },
+      });
+
+      await expect(authProvider.checkAuth()).resolves.toEqual();
+      expect(fetchRoleSpy).toHaveBeenCalledTimes(1);
+      expect(window.location.href).toEqual('/unauthorized');
+    });
+
+    it('should reject when session expires during fetchRole instead of redirecting to unauthorized', async () => {
+      vi.spyOn(authService, 'isAuthenticated')
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(false);
+      vi.spyOn(authorizationService, 'isAuthorized').mockReturnValueOnce(false);
+      const fetchRoleSpy = vi
+        .spyOn(authorizationService, 'fetchRole')
+        .mockResolvedValueOnce();
+      Object.defineProperty(window, 'location', {
+        writable: true,
+        value: { assign: vi.fn(), href: '/' },
+      });
+
+      await expect(authProvider.checkAuth()).rejects.toEqual();
+      expect(fetchRoleSpy).toHaveBeenCalledTimes(1);
+      expect(window.location.href).toEqual('/');
+    });
   });
 
   describe('checkError', () => {

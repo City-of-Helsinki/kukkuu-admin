@@ -106,7 +106,9 @@
       "projectLabel": "Projekti",
       "eventGroupLabel": "Tapahtumaryhmä",
       "eventGroupHelperText": "Tapahtumaryhmä valitussa projektissa.",
-      "projectHelperText": "Valitse nykyinen projekti kopioidaksesi tapahtuman sen sisälle, tai valitse toinen projekti kopioidaksesi toiselle vuodelle."
+      "projectHelperText": "Valitse nykyinen projekti kopioidaksesi tapahtuman sen sisälle, tai valitse toinen projekti kopioidaksesi toiselle vuodelle.",
+      "loadError": "Kopioitavan kohteen lataaminen epäonnistui.",
+      "retry": "Yritä uudelleen"
     },
     "actions": {
       "create": "Uusi tapahtuma",

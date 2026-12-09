@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import KukkuuCreatePage from '../../application/layout/kukkuuCreatePage/KukkuuCreatePage';
 import KukkuuCreateToolbar from '../../application/layout/kukkuuCreatePage/KukkuuCreateToolbar';
 import EventGroupForm from '../form/EventGroupForm';
+import { CopySourceError } from '../../events/copy/CopySourceError';
 import { useCopySource } from '../../events/copy/useCopySource';
 
 /**
@@ -23,7 +24,10 @@ const useEventGroupCreateProps = () => {
   const searchParams = new URLSearchParams(search);
   const copyFrom = searchParams.get('copyFrom');
 
-  const { record, isLoading } = useCopySource('event-groups', copyFrom);
+  const { record, isLoading, error, refetch } = useCopySource(
+    'event-groups',
+    copyFrom
+  );
 
   const isCopy = Boolean(copyFrom);
   const transform = isCopy
@@ -44,6 +48,8 @@ const useEventGroupCreateProps = () => {
   return {
     isCopy,
     isLoading: isCopy && isLoading,
+    error: isCopy ? error : null,
+    refetch,
     transform,
     redirect,
     defaultRecord,
@@ -52,11 +58,22 @@ const useEventGroupCreateProps = () => {
 
 const EventGroupsCreate = () => {
   const t = useTranslate();
-  const { isCopy, isLoading, transform, redirect, defaultRecord } =
-    useEventGroupCreateProps();
+  const {
+    isCopy,
+    isLoading,
+    error,
+    refetch,
+    transform,
+    redirect,
+    defaultRecord,
+  } = useEventGroupCreateProps();
 
   if (isLoading) {
     return <Loading />;
+  }
+
+  if (error && !defaultRecord) {
+    return <CopySourceError onRetry={() => void refetch()} />;
   }
 
   return (
