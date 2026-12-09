@@ -1,5 +1,68 @@
 # Change Log
 
+## [5.0.0](https://github.com/City-of-Helsinki/kukkuu-admin/compare/kukkuu-admin-v4.5.2...kukkuu-admin-v5.0.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* **events:** Requires kukkuu backend with theme path support (City-of-Helsinki/kukkuu#654), as events are created and copied with themePathIds.
+* **events:** Requires kukkuu backend with registrationOpensAt support (City-of-Helsinki/kukkuu#640). Publishing an event or event group fails against older backends.
+
+### Features
+
+* **accessibilities:** Load accessibilities from API ([cd73f91](https://github.com/City-of-Helsinki/kukkuu-admin/commit/cd73f91f040e3372e8289817a120018b3ebef1a7))
+* **auth:** Require organisation membership for event organisers ([2e8dc41](https://github.com/City-of-Helsinki/kukkuu-admin/commit/2e8dc41e5bc65515ea955ab6e03e265fec9c87f0))
+* **events:** Add copy event and event group functionality ([06221c0](https://github.com/City-of-Helsinki/kukkuu-admin/commit/06221c0b81cf50aa8fe75a85feecb686341a190c))
+* **events:** Add occurrence notice to event form ([dbc4056](https://github.com/City-of-Helsinki/kukkuu-admin/commit/dbc4056e84ea9c80db77d3e101b8e96be4d48d9a))
+* **events:** Add occurrences tab to external events ([550275e](https://github.com/City-of-Helsinki/kukkuu-admin/commit/550275e5242eac80acee750f56d461a0b339823f))
+* **events:** Add organisation filtering and fields ([3b5213b](https://github.com/City-of-Helsinki/kukkuu-admin/commit/3b5213b6c5801cc47b4e3ed2206e21310d62497b))
+* **events:** Add registration opening time to publishing ([44b1356](https://github.com/City-of-Helsinki/kukkuu-admin/commit/44b135673130d5bec7ea455e83db49e4ac38e92e))
+* **events:** Add visual separator and helper texts for copy targets ([06221c0](https://github.com/City-of-Helsinki/kukkuu-admin/commit/06221c0b81cf50aa8fe75a85feecb686341a190c))
+* **events:** Select theme paths in event form ([a2124d3](https://github.com/City-of-Helsinki/kukkuu-admin/commit/a2124d3701fe1f595f930003e69b666ad7286f69))
+* **events:** Show if occurrence has accessibilities in list ([d01825e](https://github.com/City-of-Helsinki/kukkuu-admin/commit/d01825e4670d9e12d4c5f664eb04061b6df5f38b))
+* **events:** Show theme paths on event details ([0fa041b](https://github.com/City-of-Helsinki/kukkuu-admin/commit/0fa041b90d08eba56bdace7f2bc91d567376dc3d))
+* **events:** Validate that events cannot be added to past on creation ([39d4f13](https://github.com/City-of-Helsinki/kukkuu-admin/commit/39d4f13232bd6e82d7ece86d40478dbc18b5cea1))
+* **occurrences:** Add languages resource and OccurrenceLanguageInput ([863e64a](https://github.com/City-of-Helsinki/kukkuu-admin/commit/863e64a31d846aa8a3960469eb976e982ca901b8))
+* **occurrences:** Add multi-seat arrival controls and summary metrics ([41a93d4](https://github.com/City-of-Helsinki/kukkuu-admin/commit/41a93d4f223162b484c472c7443113d5b5546751))
+* **occurrences:** Display seat count and per-enrolment total seats ([f482c94](https://github.com/City-of-Helsinki/kukkuu-admin/commit/f482c946e6c1fcccd1cb4f9043029095cf91d1d8))
+* **occurrences:** Require languages on occurrence create and edit ([30e0030](https://github.com/City-of-Helsinki/kukkuu-admin/commit/30e0030ffd0dfdc054eb47b052c2395a6b52f1f3))
+* **occurrences:** Select accessibilities in occurrence form ([f40fccf](https://github.com/City-of-Helsinki/kukkuu-admin/commit/f40fccfd99061dc6e788f63d73940c7cb94e9c5f))
+* **occurrences:** Show accessibilities on occurrence details ([3bb9ffd](https://github.com/City-of-Helsinki/kukkuu-admin/commit/3bb9ffdf0926729f24c8912173407ce3004c98f8))
+* **projects:** Add context mismatch prevention guard ([fa98981](https://github.com/City-of-Helsinki/kukkuu-admin/commit/fa989816eea021ce04e90c737ee2b9f70b80a44c))
+* **theme-paths:** Load theme paths from API ([e0b2444](https://github.com/City-of-Helsinki/kukkuu-admin/commit/e0b24448ae9ca2ed48a2ea8946f6329d42305471))
+
+
+### Bug Fixes
+
+* **a11y:** Improve stepper, arrived-count, and child link a11y ([57fa9bb](https://github.com/City-of-Helsinki/kukkuu-admin/commit/57fa9bb1f60353f49f632d80bd6fdf8b0af91a7a)), closes [#447](https://github.com/City-of-Helsinki/kukkuu-admin/issues/447)
+* Address PR review findings across auth, forms, copy, and docs ([7b7f25b](https://github.com/City-of-Helsinki/kukkuu-admin/commit/7b7f25b5ca906b10d58882bc8ab2e575c4ff06d4))
+* **auth:** Rely on isSystemAdmin or isEventOrganiser ([ef93cd3](https://github.com/City-of-Helsinki/kukkuu-admin/commit/ef93cd38b2854a39b8d98e6ad6893e98e3e036f4))
+* **auth:** Version cached permissions to revalidate rules ([beedb3f](https://github.com/City-of-Helsinki/kukkuu-admin/commit/beedb3fc281f5dcf54efb1e3ac9c871585607e06))
+* **components:** Enforce required validation in DateTimeTextField ([00dee5e](https://github.com/City-of-Helsinki/kukkuu-admin/commit/00dee5ecc7d29caca969d82ae38f6ac1d6965d5d)), closes [#447](https://github.com/City-of-Helsinki/kukkuu-admin/issues/447)
+* **components:** Use explicit AppConfig.timezone in PublishDialog ([8ee1c38](https://github.com/City-of-Helsinki/kukkuu-admin/commit/8ee1c38bfd181aec35e93c241199a6855833ccc7)), closes [#447](https://github.com/City-of-Helsinki/kukkuu-admin/issues/447)
+* **csp:** Allow localhost and 127.0.0.1 in development CSP ([e0b5ae5](https://github.com/City-of-Helsinki/kukkuu-admin/commit/e0b5ae5530d4d8691b3e838e5852bbe325890f37))
+* **e2e:** Align test JWT issuer with backend and fix list locator ([32867a6](https://github.com/City-of-Helsinki/kukkuu-admin/commit/32867a6d2eed313df5777bbca35d8f74c437af8d))
+* **e2e:** Prevent timeouts and race conditions on remote API ([0b9cae3](https://github.com/City-of-Helsinki/kukkuu-admin/commit/0b9cae378055e471b5ea823953cb88d3b6d49f8e))
+* **events:** Add translated labels to CopyTargetFields selects ([99ddf19](https://github.com/City-of-Helsinki/kukkuu-admin/commit/99ddf19753303826ac83dfa97011c3a97e7edeba)), closes [#447](https://github.com/City-of-Helsinki/kukkuu-admin/issues/447)
+* **events:** Align event show action buttons and ready toggle ([0232843](https://github.com/City-of-Helsinki/kukkuu-admin/commit/023284316a801b4fc3fa6cd3a60788e79e18fe6f))
+* **events:** Enforce external ticket system URL validation ([1dc30f3](https://github.com/City-of-Helsinki/kukkuu-admin/commit/1dc30f3dd771e2399e29334f6f757ebf3c1d4482))
+* **events:** Enforce form-level validations in event forms ([2486b14](https://github.com/City-of-Helsinki/kukkuu-admin/commit/2486b14f650d7856c161516166a21243fb4146bf))
+* **events:** Keep the preselected organisation in the event form ([a17332b](https://github.com/City-of-Helsinki/kukkuu-admin/commit/a17332be5f6fd39accf5316d98150261824fb952))
+* **events:** Preserve ticket system url and end time on event update ([28bb0b9](https://github.com/City-of-Helsinki/kukkuu-admin/commit/28bb0b9a9166ff1f7dfebb1b942c445cd61c2d8a))
+* **events:** Require an organisation in the event form validation ([0487753](https://github.com/City-of-Helsinki/kukkuu-admin/commit/04877537b94319a4d3398bf4cd84e98d26b99558))
+* **events:** Require https URLs and simplify validateEvent ([c91cd5a](https://github.com/City-of-Helsinki/kukkuu-admin/commit/c91cd5abbf44535b6ffe18e1ae4107b283bfcc9c))
+* **events:** Use adminOnly filter and handle permission denied ([914caa1](https://github.com/City-of-Helsinki/kukkuu-admin/commit/914caa1704c6ffdb052d605157fe119a2016e796))
+* **i18n:** Add missing ProjectContextGuard error translations ([02a43a2](https://github.com/City-of-Helsinki/kukkuu-admin/commit/02a43a26a78234223c0cb2c300b072b86e971b0d))
+* **occurrences:** Link enrolment row to child details if permitted ([499f044](https://github.com/City-of-Helsinki/kukkuu-admin/commit/499f044da905c440fc571868eec812dbd91c0ed7))
+* **occurrences:** Scope venue reference to active project ([b559f7e](https://github.com/City-of-Helsinki/kukkuu-admin/commit/b559f7e900a15c813aaf428a881a460b5e34e657))
+* **occurrences:** Wrap OccurrenceEdit in ProjectContextGuard ([7904e0f](https://github.com/City-of-Helsinki/kukkuu-admin/commit/7904e0faba6f45ef20fc8702cfacee999635457e))
+
+
+### Documentation
+
+* Add AGENTS.md and link it from README ([fdad718](https://github.com/City-of-Helsinki/kukkuu-admin/commit/fdad7187403d80c308fd3bb76efd0502e05fb4d9))
+* **auth:** Document event organiser authorization in README ([8e026c2](https://github.com/City-of-Helsinki/kukkuu-admin/commit/8e026c2d33487992126667e688c32362f19f7943))
+
 ## [4.5.2](https://github.com/City-of-Helsinki/kukkuu-admin/compare/kukkuu-admin-v4.5.1...kukkuu-admin-v4.5.2) (2026-11-26)
 
 
