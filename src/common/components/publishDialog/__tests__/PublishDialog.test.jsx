@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AdminContext } from 'react-admin';
 import { ThemeProvider, StyledEngineProvider } from '@mui/material';
@@ -129,6 +129,44 @@ describe('<PublishDialog />', () => {
       );
     } finally {
       moment.tz.setDefault();
+    }
+  });
+
+  it('rejects confirmation and shows error when selected time expires before confirm', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const start = moment.tz(
+        '2025-06-15 12:00:00',
+        'YYYY-MM-DD HH:mm:ss',
+        AppConfig.timezone
+      );
+      vi.setSystemTime(start.toDate());
+
+      const user = userEvent.setup({
+        advanceTimers: vi.advanceTimersByTime,
+      });
+      renderDialog();
+
+      await fill(user, '2025-06-15', '12:05');
+      expect(getConfirmButton()).toBeEnabled();
+      act(() => {
+        getConfirmButton().focus();
+      });
+
+      // Advance clock past the entered time without re-rendering inputs
+      vi.setSystemTime(start.clone().add(10, 'minutes').toDate());
+
+      await user.click(getConfirmButton());
+
+      expect(onConfirm).not.toHaveBeenCalled();
+      expect(
+        screen.getByText(
+          'Ilmoittautumisen alkamisaika ei saa olla menneisyydessä'
+        )
+      ).toBeInTheDocument();
+      expect(getConfirmButton()).toBeDisabled();
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

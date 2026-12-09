@@ -17,6 +17,8 @@ export const PERMISSIONS = 'permissions';
 export type { Role, UnauthorizedReason };
 
 export class AuthorizationService {
+  private fetchRolePromise: Promise<void> | null = null;
+
   constructor() {
     this.fetchRole = this.fetchRole.bind(this);
     this.isAuthorized = this.isAuthorized.bind(this);
@@ -52,25 +54,10 @@ export class AuthorizationService {
   }
 
   async fetchRole(): Promise<void> {
-    try {
-      const { data } = await dataProvider.getMyAdminProfile();
-      const profile = extractProfileData(data);
-      const { role, unauthorizedReason } = resolveAuthorization(profile);
-
-      if (role === 'admin' && !projectService.projectId) {
-        projectService.setDefaultProjectId(profile.projects);
-      }
-
-      this.setPermissionStorage({
-        role,
-        unauthorizedReason,
-        projects: getProjectPermissions(profile.projects),
-      });
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Failed to fetch user role/permissions', error);
-      this.setPermissionStorage(DEFAULT_UNAUTHORIZED_STORAGE);
-    }
+    this.fetchRolePromise ??= this.performFetchRole().finally(() => {
+      this.fetchRolePromise = null;
+    });
+    return await this.fetchRolePromise;
   }
 
   getRole(): Role | null {
@@ -111,6 +98,28 @@ export class AuthorizationService {
 
   canViewFamiliesWithinProject(projectId?: string) {
     return this.hasProjectPermission('viewFamilies', projectId);
+  }
+
+  private async performFetchRole(): Promise<void> {
+    try {
+      const { data } = await dataProvider.getMyAdminProfile();
+      const profile = extractProfileData(data);
+      const { role, unauthorizedReason } = resolveAuthorization(profile);
+
+      if (role === 'admin' && !projectService.projectId) {
+        projectService.setDefaultProjectId(profile.projects);
+      }
+
+      this.setPermissionStorage({
+        role,
+        unauthorizedReason,
+        projects: getProjectPermissions(profile.projects),
+      });
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Failed to fetch user role/permissions', error);
+      this.setPermissionStorage(DEFAULT_UNAUTHORIZED_STORAGE);
+    }
   }
 
   private getProjectPermissions(projectId: string) {

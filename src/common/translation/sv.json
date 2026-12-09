@@ -105,7 +105,9 @@
       "projectLabel": "Projekt",
       "eventGroupLabel": "Evenemangsgrupp",
       "eventGroupHelperText": "Målevenemangsgrupp i det valda projektet.",
-      "projectHelperText": "Välj det nuvarande projektet för att kopiera evenemanget inom samma projekt, eller välj ett annat projekt för att kopiera till ett annat år."
+      "projectHelperText": "Välj det nuvarande projektet för att kopiera evenemanget inom samma projekt, eller välj ett annat projekt för att kopiera till ett annat år.",
+      "loadError": "Det gick inte att läsa in objektet för kopiering.",
+      "retry": "Försök igen"
     },
     "actions": {
       "create": "New Event",
