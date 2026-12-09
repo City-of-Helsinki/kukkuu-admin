@@ -102,25 +102,19 @@ export const ProjectContextGuard = ({
 
   const targetProjectName = targetProject
     ? `${targetProject.year} ${targetProject.name}`
-    : translate('projects.contextMismatch.unknownProject', {
-        _: 'Unknown project',
-      });
+    : translate('projects.contextMismatch.unknownProject');
   const currentProjectName = currentProject
     ? `${currentProject.year} ${currentProject.name}`
     : '';
 
   // Determine dialog content based on error state
   const title = isError
-    ? translate('projects.contextMismatch.errorTitle', {
-        _: 'Error loading profile',
-      })
+    ? translate('projects.contextMismatch.errorTitle')
     : translate('projects.contextMismatch.title');
 
   let contentText: string;
   if (isError) {
-    contentText = translate('projects.contextMismatch.errorContent', {
-      _: 'An error occurred while loading your profile to verify project access.',
-    });
+    contentText = translate('projects.contextMismatch.errorContent');
   } else if (hasAccess) {
     contentText = translate('projects.contextMismatch.content', {
       targetProject: targetProjectName,
@@ -144,7 +138,7 @@ export const ProjectContextGuard = ({
         </Button>
         {isError ? (
           <Button onClick={() => refetch()} color="primary" variant="contained">
-            {translate('projects.contextMismatch.retry', { _: 'Retry' })}
+            {translate('projects.contextMismatch.retry')}
           </Button>
         ) : (
           hasAccess && (
