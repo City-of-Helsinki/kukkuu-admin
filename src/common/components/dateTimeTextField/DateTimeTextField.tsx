@@ -11,6 +11,7 @@ import type { TextFieldProps } from '@mui/material/TextField';
 import TextField from '@mui/material/TextField';
 import moment from 'moment-timezone';
 import { Grid } from '@mui/material';
+import { useFormContext } from 'react-hook-form';
 
 import AppConfig from '../../../domain/application/AppConfig';
 
@@ -218,6 +219,13 @@ const DateTimeTextInput = ({
   const defaultTime = record?.time ? moment(record.time).format('HH:mm') : '';
 
   const translate = useTranslate();
+  const form = useFormContext();
+
+  const handleDateChange = React.useCallback(() => {
+    if (futureOnly) {
+      void form?.trigger('timeField');
+    }
+  }, [form, futureOnly]);
 
   const dateValidator = React.useMemo(() => {
     const validator = futureOnly
@@ -252,6 +260,7 @@ const DateTimeTextInput = ({
             required={required}
             variant={variant}
             disabled={disabled}
+            onChange={handleDateChange}
           />
         </Grid>
         <Grid item md={6}>

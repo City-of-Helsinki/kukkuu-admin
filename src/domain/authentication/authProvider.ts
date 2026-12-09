@@ -34,16 +34,27 @@ const authProvider: AuthProvider = {
   },
   checkAuth: async () => {
     const isAuthenticated = authService.isAuthenticated();
-    const isAuthorized = authorizationService.isAuthorized();
-    const isAdmin = authorizationService.getRole() === 'admin';
-    const isAdminOrPermissionNotChecked =
-      isAuthenticated && (!isAuthorized || isAdmin);
-    const isNotAdmin = isAuthenticated && isAuthorized && !isAdmin;
 
-    if (isAdminOrPermissionNotChecked) {
-      await Promise.resolve();
+    if (!isAuthenticated) {
+      // eslint-disable-next-line prefer-promise-reject-errors
+      await Promise.reject();
       return;
     }
+
+    let isAuthorized = authorizationService.isAuthorized();
+
+    if (!isAuthorized) {
+      await authorizationService.fetchRole();
+      if (!authService.isAuthenticated()) {
+        // eslint-disable-next-line prefer-promise-reject-errors
+        await Promise.reject();
+        return;
+      }
+      isAuthorized = authorizationService.isAuthorized();
+    }
+
+    const isAdmin = authorizationService.getRole() === 'admin';
+    const isNotAdmin = isAuthorized && !isAdmin;
 
     if (isNotAdmin) {
       // Navigate to unauthorized-route.
@@ -53,8 +64,7 @@ const authProvider: AuthProvider = {
       return;
     }
 
-    // eslint-disable-next-line prefer-promise-reject-errors
-    await Promise.reject();
+    await Promise.resolve();
   },
   checkError: async () => {
     const hasTokens = Boolean(authService.getToken());

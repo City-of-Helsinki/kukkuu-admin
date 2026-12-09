@@ -14,10 +14,10 @@ export const useCopySource = (
   resource: 'events' | 'event-groups',
   id?: string | null
 ) => {
-  const { data, isLoading, error } = useGetOne(
+  const { data, isLoading, error, refetch } = useGetOne(
     resource,
     { id: id as string },
     { enabled: !!id }
   );
-  return { record: data, isLoading, error };
+  return { record: data, isLoading, error, refetch };
 };

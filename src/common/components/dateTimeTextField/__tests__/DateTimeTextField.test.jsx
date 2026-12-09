@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useRecordContext, useTranslate, useInput } from 'react-admin';
+import { FormProvider, useForm } from 'react-hook-form';
 import moment from 'moment-timezone';
 
 import DateTimeTextInput, {
@@ -263,5 +264,44 @@ describe('DateTimeTextInput component', () => {
     expect(dateCall.validate('')).toBeUndefined();
     expect(typeof timeCall.validate).toBe('function');
     expect(timeCall.validate('')).toBeUndefined();
+  });
+
+  it('revalidates timeField when date changes and futureOnly is true', () => {
+    useRecordContext.mockReturnValue(undefined);
+    useTranslate.mockReturnValue((key) => key);
+    useInput.mockReturnValue({
+      field: { value: '' },
+      fieldState: { invalid: false },
+      formState: { isSubmitted: false },
+    });
+
+    const triggerSpy = vi.fn();
+    const Wrapper = ({ children }) => {
+      const methods = useForm();
+      return (
+        <FormProvider {...methods} trigger={triggerSpy}>
+          {children}
+        </FormProvider>
+      );
+    };
+
+    render(
+      <Wrapper>
+        <DateTimeTextInput
+          variant="outlined"
+          required
+          disabled={false}
+          futureOnly
+        />
+      </Wrapper>
+    );
+
+    const dateCall = useInput.mock.calls.find(
+      ([args]) => args.source === 'date'
+    )?.[0];
+
+    dateCall.onChange();
+
+    expect(triggerSpy).toHaveBeenCalledWith('timeField');
   });
 });

@@ -12,7 +12,7 @@ You are working on `kukkuu-admin`, the administrative and event management dashb
 
 ## Commands
 
-- **Install dependencies:** `pnpm install` (requires Node `>=24` and pnpm `11.5.3` via Corepack: `corepack enable`).
+- **Install dependencies:** `pnpm install` (requires Node `^24` and pnpm `11.28.7` via Corepack: `corepack enable`).
 - **Run dev server:** `pnpm start` (runs on port 3001).
 - **Build:** `pnpm build`.
 - **Lint & Format:** `pnpm lint`, `pnpm format:code`.
@@ -23,7 +23,7 @@ You are working on `kukkuu-admin`, the administrative and event management dashb
 
 ## Environments & Data
 
-- **Env files:** Copy `.env.example` to `.env`. Optional `.env.local` can be used for a local backend. Key variable: `VITE_API_URI` points to the Kukkuu API. Note: `pnpm generate:graphql` reads `.env`, not `.env.local`.
+- **Env files:** Keep the tracked `.env` defaults, and copy `.env.local.example` to `.env.local` for local backend overrides. Key variable: `VITE_API_URI` points to the Kukkuu API. Note: `pnpm generate:graphql` reads `.env`, not `.env.local`.
 - **Data Fetching:** Communicates exclusively with the Kukkuu backend via GraphQL.
 
 ## Domain Logic

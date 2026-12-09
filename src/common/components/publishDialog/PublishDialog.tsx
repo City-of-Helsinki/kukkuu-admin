@@ -52,6 +52,7 @@ const PublishDialog = ({
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [isTimeTouched, setIsTimeTouched] = useState(false);
+  const [hasExpiredOnConfirm, setHasExpiredOnConfirm] = useState(false);
 
   const registrationOpensAt = parseRegistrationOpensAt(date, time);
   const isTimeFormatInvalid =
@@ -59,11 +60,12 @@ const PublishDialog = ({
   const isInPast =
     registrationOpensAt !== null &&
     !registrationOpensAt.isAfter(moment.tz(AppConfig.timezone));
+  const isPastError = isInPast || hasExpiredOnConfirm;
 
   let timeErrorMessage: string | undefined;
   if (isTimeFormatInvalid && isTimeTouched) {
     timeErrorMessage = translate('generic.publishDialog.time.errorMessage');
-  } else if (isInPast) {
+  } else if (isPastError) {
     timeErrorMessage = translate('generic.publishDialog.pastErrorMessage');
   }
 
@@ -71,12 +73,20 @@ const PublishDialog = ({
     setDate('');
     setTime('');
     setIsTimeTouched(false);
+    setHasExpiredOnConfirm(false);
   };
 
   const handleConfirm = () => {
-    if (registrationOpensAt && !isInPast) {
-      onConfirm(registrationOpensAt.toISOString());
+    if (!registrationOpensAt) {
+      return;
     }
+
+    if (!registrationOpensAt.isAfter(moment.tz(AppConfig.timezone))) {
+      setHasExpiredOnConfirm(true);
+      return;
+    }
+
+    onConfirm(registrationOpensAt.toISOString());
   };
 
   return (
@@ -100,7 +110,10 @@ const PublishDialog = ({
             fullWidth
             label={translate('generic.publishDialog.date.label')}
             value={date}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={(event) => {
+              setDate(event.target.value);
+              setHasExpiredOnConfirm(false);
+            }}
             InputLabelProps={{ shrink: true }}
             inputProps={{
               min: moment.tz(AppConfig.timezone).format(DATE_FORMAT),
@@ -116,7 +129,10 @@ const PublishDialog = ({
               'generic.publishDialog.time.format'
             )})`}
             value={time}
-            onChange={(event) => setTime(event.target.value.trim())}
+            onChange={(event) => {
+              setTime(event.target.value.trim());
+              setHasExpiredOnConfirm(false);
+            }}
             onBlur={() => setIsTimeTouched(true)}
             error={Boolean(timeErrorMessage)}
             helperText={timeErrorMessage}
@@ -133,7 +149,7 @@ const PublishDialog = ({
         <Button onClick={onClose}>{translate('ra.action.cancel')}</Button>
         <Button
           onClick={handleConfirm}
-          disabled={loading || !registrationOpensAt || isInPast}
+          disabled={loading || !registrationOpensAt || isPastError}
         >
           {translate('ra.action.confirm')}
         </Button>

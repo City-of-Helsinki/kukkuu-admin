@@ -1,5 +1,7 @@
 import React from 'react';
+import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {
   AdminContext,
   testDataProvider,
@@ -9,6 +11,7 @@ import { vi } from 'vitest';
 import * as apolloClient from '@apollo/client';
 
 import EventCreate from '../EventCreate';
+import projectService from '../../../projects/projectService';
 import {
   EventGroupsDocument,
   MyAdminProfileDocument,
@@ -20,6 +23,9 @@ vi.mock(
   () => ({
     default: ({ reactAdminProps, children }: any) => {
       // We render a button that calls transform to verify its logic
+      document.body.dataset.defaultRecord = JSON.stringify(
+        reactAdminProps.record ?? null
+      );
       return (
         <div data-testid="kukkuu-create-page">
           <button
@@ -55,6 +61,8 @@ vi.mock('react-router-dom', async (importOriginal) => {
 describe('EventCreate', () => {
   beforeEach(() => {
     document.body.dataset.transformResult = '';
+    document.body.dataset.defaultRecord = '';
+    vi.spyOn(projectService, 'projectId', 'get').mockReturnValue('project-1');
     vi.spyOn(apolloClient, 'useQuery').mockImplementation((query) => {
       if (query === MyAdminProfileDocument) {
         return {
@@ -145,5 +153,153 @@ describe('EventCreate', () => {
 
     const result = JSON.parse(document.body.dataset.transformResult || '{}');
     expect(result.eventGroupId).toBe('group-from-url'); // Comes from the URL parameter
+  });
+
+  it('retains initial eventGroupId only when source event project matches active target project', async () => {
+    useLocationMock.mockReturnValue({ search: '?copyFrom=event-same-project' });
+    const sameProjectDataProvider = {
+      ...dataProvider,
+      getOne: vi.fn(() =>
+        Promise.resolve({
+          data: {
+            id: 'event-same-project',
+            project: { id: 'project-1' },
+            eventGroup: { id: 'group-1' },
+          },
+        })
+      ),
+    } as any;
+
+    render(
+      <AdminContext dataProvider={sameProjectDataProvider}>
+        <ResourceContextProvider value="events">
+          <EventCreate />
+        </ResourceContextProvider>
+      </AdminContext>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('transform-button')).toBeInTheDocument();
+    });
+
+    const defaultRecord = JSON.parse(
+      document.body.dataset.defaultRecord || 'null'
+    );
+    expect(defaultRecord.eventGroupId).toBe('group-1');
+  });
+
+  it('clears initial eventGroupId when source event project differs from active target project', async () => {
+    useLocationMock.mockReturnValue({
+      search: '?copyFrom=event-other-project',
+    });
+    const crossProjectDataProvider = {
+      ...dataProvider,
+      getOne: vi.fn(() =>
+        Promise.resolve({
+          data: {
+            id: 'event-other-project',
+            project: { id: 'project-other' },
+            eventGroup: { id: 'group-other' },
+          },
+        })
+      ),
+    } as any;
+
+    render(
+      <AdminContext dataProvider={crossProjectDataProvider}>
+        <ResourceContextProvider value="events">
+          <EventCreate />
+        </ResourceContextProvider>
+      </AdminContext>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('transform-button')).toBeInTheDocument();
+    });
+
+    const defaultRecord = JSON.parse(
+      document.body.dataset.defaultRecord || 'null'
+    );
+    expect(defaultRecord.eventGroupId).toBeNull();
+  });
+
+  it('shows an error with a retry action when loading the copy source fails', async () => {
+    const user = userEvent.setup();
+    useLocationMock.mockReturnValue({ search: '?copyFrom=failing-event' });
+    const getOne = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Load failed'))
+      .mockResolvedValueOnce({
+        data: { id: 'failing-event', project: { id: 'project-1' } },
+      });
+    const failingDataProvider = {
+      ...dataProvider,
+      getOne,
+    } as any;
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <AdminContext
+        dataProvider={failingDataProvider}
+        queryClient={queryClient}
+      >
+        <ResourceContextProvider value="events">
+          <EventCreate />
+        </ResourceContextProvider>
+      </AdminContext>
+    );
+
+    const retryButton = await screen.findByRole('button', {
+      name: 'events.copy.retry',
+    });
+    expect(screen.getByText('events.copy.loadError')).toBeInTheDocument();
+    expect(screen.queryByTestId('kukkuu-create-page')).not.toBeInTheDocument();
+
+    await user.click(retryButton);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('kukkuu-create-page')).toBeInTheDocument();
+    });
+    expect(getOne).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the form mounted when a background refetch of the copy source fails', async () => {
+    useLocationMock.mockReturnValue({ search: '?copyFrom=refetch-event' });
+    const getOne = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: { id: 'refetch-event', project: { id: 'project-1' } },
+      })
+      .mockRejectedValueOnce(new Error('Background refresh failed'));
+    const refetchDataProvider = {
+      ...dataProvider,
+      getOne,
+    } as any;
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <AdminContext
+        dataProvider={refetchDataProvider}
+        queryClient={queryClient}
+      >
+        <ResourceContextProvider value="events">
+          <EventCreate />
+        </ResourceContextProvider>
+      </AdminContext>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('kukkuu-create-page')).toBeInTheDocument();
+    });
+
+    await queryClient.refetchQueries();
+
+    expect(getOne).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('kukkuu-create-page')).toBeInTheDocument();
+    expect(screen.queryByText('events.copy.loadError')).not.toBeInTheDocument();
   });
 });

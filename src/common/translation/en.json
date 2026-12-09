@@ -105,7 +105,9 @@
       "projectLabel": "Project",
       "eventGroupLabel": "Event group",
       "eventGroupHelperText": "Target event group in the selected project.",
-      "projectHelperText": "Select the current project to copy the event inside the same project, or select another project to copy it to another year."
+      "projectHelperText": "Select the current project to copy the event inside the same project, or select another project to copy it to another year.",
+      "loadError": "Failed to load the source item for copying.",
+      "retry": "Retry"
     },
     "actions": {
       "create": "New Event",
