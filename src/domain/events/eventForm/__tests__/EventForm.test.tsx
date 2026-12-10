@@ -402,6 +402,7 @@ describe('EventForm theme paths', () => {
     };
 
     it('does not save when shortDescription exceeds 160 characters', async () => {
+      const user = userEvent.setup();
       const { save } = renderEventForm({
         view: 'edit',
         record: validRecord,
@@ -410,8 +411,9 @@ describe('EventForm theme paths', () => {
       await screen.findByRole('combobox', { name: /^Teemapolut/ });
 
       const shortDescInput = screen.getByLabelText(/^Lyhyt kuvaus/);
-      await userEvent.type(shortDescInput, 'a'.repeat(161));
-      await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+      await user.click(shortDescInput);
+      await user.paste('a'.repeat(161));
+      await user.click(screen.getByRole('button', { name: 'Tallenna' }));
 
       await waitFor(() => expect(shortDescInput).toBeInvalid());
       expect(save).not.toHaveBeenCalled();

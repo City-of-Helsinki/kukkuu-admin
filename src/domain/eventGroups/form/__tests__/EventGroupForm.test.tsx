@@ -51,11 +51,13 @@ describe('EventGroupForm validation', () => {
   };
 
   it('does not save when shortDescription exceeds 140 characters', async () => {
+    const user = userEvent.setup();
     const { save } = renderEventGroupForm({ record: validRecord });
 
     const shortDescInput = screen.getByLabelText(/^Lyhyt kuvaus/);
-    await userEvent.type(shortDescInput, 'a'.repeat(141));
-    await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+    await user.click(shortDescInput);
+    await user.paste('a'.repeat(141));
+    await user.click(screen.getByRole('button', { name: 'Tallenna' }));
 
     await waitFor(() => expect(shortDescInput).toBeInvalid());
     expect(screen.getByText(/140/)).toBeInTheDocument();
@@ -63,11 +65,13 @@ describe('EventGroupForm validation', () => {
   });
 
   it('allows saving when shortDescription is within 140 characters', async () => {
+    const user = userEvent.setup();
     const { save } = renderEventGroupForm({ record: validRecord });
 
     const shortDescInput = screen.getByLabelText(/^Lyhyt kuvaus/);
-    await userEvent.type(shortDescInput, 'a'.repeat(140));
-    await userEvent.click(screen.getByRole('button', { name: 'Tallenna' }));
+    await user.click(shortDescInput);
+    await user.paste('a'.repeat(140));
+    await user.click(screen.getByRole('button', { name: 'Tallenna' }));
 
     await waitFor(() => expect(save).toHaveBeenCalled());
   });
