@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   usePermissions,
   AdminContext,
@@ -56,12 +56,23 @@ const eventGroup = {
   },
 };
 
+type EventOrEventGroupRecord = typeof event | typeof eventGroup;
+
 const listPathname = '/events-and-event-groups';
 
-const buildDataProvider = (records: any[]) =>
+const buildDataProvider = (
+  records: EventOrEventGroupRecord[],
+  getListOverride?: ReturnType<typeof vi.fn>
+) =>
   testDataProvider({
     // @ts-ignore
-    getList: () => Promise.resolve({ data: records, total: records.length }),
+    getList:
+      getListOverride ??
+      (() =>
+        Promise.resolve({
+          data: records,
+          pageInfo: { hasNextPage: false, hasPreviousPage: false },
+        })),
     // @ts-ignore
     getOne: () =>
       Promise.resolve({
@@ -69,8 +80,11 @@ const buildDataProvider = (records: any[]) =>
       }),
   });
 
-const buildWrapper = (records: any[]) => {
-  const dataProvider = buildDataProvider(records);
+const buildWrapper = (
+  records: EventOrEventGroupRecord[],
+  getListOverride?: ReturnType<typeof vi.fn>
+) => {
+  const dataProvider = buildDataProvider(records, getListOverride);
   const RaWrapper = ({ children }: { children: React.ReactNode }) => (
     <AdminContext dataProvider={dataProvider} i18nProvider={i18nProvider}>
       <ResourceContextProvider value="events-and-event-groups">
@@ -81,8 +95,13 @@ const buildWrapper = (records: any[]) => {
   return withRouter(RaWrapper, listPathname, [listPathname]);
 };
 
-const renderList = (records: any[] = [event, eventGroup]) =>
-  render(<EventsAndEventGroupsList />, { wrapper: buildWrapper(records) });
+const renderList = (
+  records: EventOrEventGroupRecord[] = [event, eventGroup],
+  getListOverride?: ReturnType<typeof vi.fn>
+) =>
+  render(<EventsAndEventGroupsList />, {
+    wrapper: buildWrapper(records, getListOverride),
+  });
 
 describe('<EventsAndEventGroupsList />', () => {
   beforeEach(() => {
@@ -156,5 +175,56 @@ describe('<EventsAndEventGroupsList />', () => {
         screen.getByRole('link', { name: 'Uusi tapahtumaryhmä' })
       ).toBeInTheDocument()
     );
+  });
+
+  it('requests 25 items per page and paginates with next/previous controls', async () => {
+    const getList = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: [event],
+        pageInfo: { hasNextPage: true, hasPreviousPage: false },
+      })
+      .mockResolvedValueOnce({
+        data: [eventGroup],
+        pageInfo: { hasNextPage: false, hasPreviousPage: true },
+      });
+
+    renderList([event], getList);
+
+    await waitFor(() =>
+      expect(screen.getByText(event.name)).toBeInTheDocument()
+    );
+    expect(getList).toHaveBeenCalledWith(
+      'events-and-event-groups',
+      expect.objectContaining({
+        pagination: { page: 1, perPage: 25 },
+      })
+    );
+
+    const nextButton = screen.getByRole('button', { name: /seuraava/i });
+    fireEvent.click(nextButton);
+
+    await waitFor(() =>
+      expect(screen.getByText(eventGroup.name)).toBeInTheDocument()
+    );
+    expect(getList).toHaveBeenLastCalledWith(
+      'events-and-event-groups',
+      expect.objectContaining({
+        pagination: { page: 2, perPage: 25 },
+      })
+    );
+  });
+
+  it('disables clickable column sorting headers', async () => {
+    renderList();
+
+    await waitFor(() =>
+      expect(screen.getByText(event.name)).toBeInTheDocument()
+    );
+
+    const columnHeaders = screen.getAllByRole('columnheader');
+    columnHeaders.forEach((header) => {
+      expect(header.querySelector('span[role="button"]')).toBeNull();
+    });
   });
 });

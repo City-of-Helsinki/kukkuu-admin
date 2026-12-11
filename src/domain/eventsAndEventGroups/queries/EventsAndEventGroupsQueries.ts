@@ -26,8 +26,27 @@ const EventFragment = gql`
 `;
 
 export const eventsAndEventGroupsQuery = gql`
-  query EventsAndEventGroups($projectId: ID) {
-    eventsAndEventGroups(projectId: $projectId, adminOnly: true) {
+  query EventsAndEventGroups(
+    $projectId: ID
+    $first: Int
+    $after: String
+    $last: Int
+    $before: String
+  ) {
+    eventsAndEventGroups(
+      projectId: $projectId
+      adminOnly: true
+      first: $first
+      after: $after
+      last: $last
+      before: $before
+    ) {
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
       edges {
         node {
           ... on EventNode {

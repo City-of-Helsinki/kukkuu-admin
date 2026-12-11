@@ -7,6 +7,7 @@ import {
   FunctionField,
   TopToolbar,
   Labeled,
+  Pagination,
 } from 'react-admin';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -22,6 +23,7 @@ import type {
 } from '../../api/generatedTypes/graphql';
 import { EventsAndEventGroupsListManagementButtonGroup } from './ManagementButtonGroup';
 import Empty from './Empty';
+import { DEFAULT_PER_PAGE, ROWS_PER_PAGE_OPTIONS } from '../constants';
 
 const EventsAndEventGroupsListToolbar = () => {
   return (
@@ -87,6 +89,10 @@ const EventsAndEventGroupsList = () => {
       reactAdminProps={{
         actions: <EventsAndEventGroupsListToolbar />,
         empty: <Empty />,
+        pagination: <Pagination rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS} />,
+        perPage: DEFAULT_PER_PAGE,
+        storeKey: false,
+        disableSyncWithLocation: true,
       }}
       datagridProps={{
         rowClick: handleRowClick,
@@ -94,6 +100,7 @@ const EventsAndEventGroupsList = () => {
     >
       <TextField
         source="name"
+        sortable={false}
         label={translate('events.fields.name.label')}
         sx={(theme) => ({ fontWeight: theme.typography.fontWeightBold })}
       />
@@ -128,6 +135,7 @@ const EventsAndEventGroupsList = () => {
       <NumberField
         label="eventsAndEventGroups.list.eventCount.label"
         source="events.edges.length"
+        sortable={false}
         emptyText="1"
         sx={(theme) => ({ fontWeight: theme.typography.fontWeightBold })}
       />
