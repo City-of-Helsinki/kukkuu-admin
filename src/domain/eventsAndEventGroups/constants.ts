@@ -1,0 +1,2 @@
+export const DEFAULT_PER_PAGE = 25;
+export const ROWS_PER_PAGE_OPTIONS = [DEFAULT_PER_PAGE, 100];

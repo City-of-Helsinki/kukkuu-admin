@@ -40,6 +40,10 @@ export type MethodHandlerResponse<DataType = MethodHandlerResponseDataType> = {
   //= Array<RecordType> | RecordType | null,
   data: DataType;
   total?: number;
+  pageInfo?: {
+    hasNextPage?: boolean;
+    hasPreviousPage?: boolean;
+  };
 };
 
 export type MethodHandler = (
