@@ -1,5 +1,12 @@
 # Change Log
 
+## [5.1.0](https://github.com/City-of-Helsinki/kukkuu-admin/compare/kukkuu-admin-v5.0.0...kukkuu-admin-v5.1.0) (2026-12-12)
+
+
+### Features
+
+* **events:** Add cursor pagination to events and event groups list ([deb5c05](https://github.com/City-of-Helsinki/kukkuu-admin/commit/deb5c059c22407d9b05442858f30aca54b2095ad))
+
 ## [5.0.0](https://github.com/City-of-Helsinki/kukkuu-admin/compare/kukkuu-admin-v4.5.2...kukkuu-admin-v5.0.0) (2026-12-09)
 
 
